@@ -9,7 +9,7 @@ use ezb_node::{
     JoinWindowSecs,
     Node,
     NodeApi,
-    NodeApiIasCie,
+    //r NodeApiIasCie,
     ReportConfig,
     ReportableChange,
     ZclAttr,
@@ -19,77 +19,40 @@ use ezb_node::{
 };
 use ezb_node::config::DeviceType;
 
-#[path = ".conf.rs"]
+use embassy_time::Duration;
+
+#[path = "../.conf.rs"]
 mod cfg;
 
-/// Endpoint of the door/window sensor's IAS Zone (server) cluster.
-///
-/// Endpoint 1 is the most common for single-function sensors.
-/// Verified for: Wiser CCT591011
-const SENSOR_EP: u8 = 1;
+mod ias_zone_client;
 
-/// Zone ID we give to the (only) enrolled sensor.
-const ZONE_ID: u8 = 0;
+mod wiser_sensor;
+use wiser_sensor::WiserSensor;
 
-/// Power Configuration (0x0001) attributes of the sensor.
-const ATTR_BATTERY_VOLTAGE: u16 = 0x0020;       // uint8, 100 mV
-const ATTR_BATTERY_PERCENTAGE: u16 = 0x0021;    // uint8, 0.5 %
-
-/// Battery reporting: at least twice a day; on change, at most once an hour.
-///
-/// Note: The max interval is a 16-bit number of seconds; the longest possible is 0xFFFE (~18.2 h). A daily
-///     interval is thus not possible; 12h is the closest "round" value.
-///
-/// Note: While studying a sensor's battery behaviour, you may want to shorten these. The sensor keeps the
-///     configuration (in its non-volatile memory) until it's re-joined.
-const BATTERY_REPORT_MIN_SECS: u16 = 60 * 60;
-const BATTERY_REPORT_MAX_SECS: u16 = 12 * 60 * 60;
-
-pub(crate) struct IasCoordinator {
-    /// The (latest) authorized sensor: short and IEEE address. The Enroll Request only carries the short address,
-    /// but binding needs the IEEE one, too.
+pub struct MyCoordinator {
+    /// The (latest) authorized sensor.
+    /// The Enroll Request only carries the short address, but binding needs the IEEE one, too.
     sensor: Option<(u16, IeeeAddr)>,
+
+    //r power_config_client: PowerConfigClient,
 }
 
-impl IasCoordinator {
+impl MyCoordinator {
     pub fn new() -> Result<Self, ezb_node::Error> {
         let () = <Self as Node>::init(cfg::get())?;
-        Ok(Self { sensor: None })
+        Ok(Self {
+            sensor: None
+        })
     }
 
+    /// Get the endpoint assigned to IAS CIE in the TOML.
     fn my_ias_cie_ep() -> u8 {
         cfg::get().my_ep_for(DeviceType::IasCie)
             .expect("No 'IasCie' endpoint in the TOML")
     }
 
-    /**
-    * Get the sensor to report its battery level (Power Configuration cluster) to us, and read the current values.
-    *
-    * Done once, after enrollment. The sensor stores both the binding and the reporting configuration.
-    */
-    fn setup_battery_reporting(&self, short_addr: u16, ieee: IeeeAddr) {
-        let my_ep = Self::my_ias_cie_ep();
-
-        // 1. Bind: reports go to the destinations in the sensor's binding table.
-        self.bind_to_us(short_addr, ieee, SENSOR_EP, ClusterId::PowerConfig, my_ep)
-            .unwrap_or_else(|e| log::error!("Failed to send Bind Request: {}", e));
-
-        // 2. Configure reporting.
-        let records = [ATTR_BATTERY_VOLTAGE, ATTR_BATTERY_PERCENTAGE].map(|attr_id| ReportConfig {
-            attr_id,
-            min_secs: BATTERY_REPORT_MIN_SECS,
-            max_secs: BATTERY_REPORT_MAX_SECS,
-            change: ReportableChange::U8(if attr_id == ATTR_BATTERY_VOLTAGE { 1 /*100 mV*/ } else { 2 /*1 %*/ }),
-        });
-        self.configure_reporting(short_addr, SENSOR_EP, my_ep, ClusterId::PowerConfig, &records)
-            .unwrap_or_else(|e| log::error!("Failed to send Configure Reporting: {}", e));
-
-        // 3. Read the current values (also tells which of the attributes the sensor supports).
-        self.read_attributes(short_addr, SENSOR_EP, my_ep, ClusterId::PowerConfig, &[ATTR_BATTERY_VOLTAGE, ATTR_BATTERY_PERCENTAGE])
-            .unwrap_or_else(|e| log::error!("Failed to send Read Attributes: {}", e));
-    }
-
     /// Log an attribute value; Power Configuration battery attributes in human units.
+    #[cfg(false)] //r
     fn log_attr(cluster_id: ClusterId, attr: &ZclAttr) {
         match (cluster_id, attr.id().0, attr.value()) {
             (ClusterId::PowerConfig, ATTR_BATTERY_VOLTAGE, ZclValue::U8(v)) =>
@@ -102,138 +65,54 @@ impl IasCoordinator {
     }
 }
 
-impl Node for IasCoordinator {
-    /**
-    * Run the received signal through our logic match.
-    */
-    async fn on_app_signal(&mut self, sig: AppSignal) {
-        use AppSignal::*;
+/// Get notified of changes in the network.
+///
+impl Commissioner for MyCoordinator {
 
-        // Note: Changes to 'config' can make this be 'const fn'
-        let my_ias_cie_ep = Self::my_ias_cie_ep();
+    fn on_commissioning_event(&mut self, ev: CommissionerEvent) {
+        use CommissionerEvent::*;
 
-        let enter_commission_mode = |mode: BdbMode| {
-            self.start_top_level_commissioning(mode)
-                .expect("Unable to commit the top level commissioning state");  // tbd. does this occur?
-        };
-
-        // If there is an error, all we really can is log it, and keep going.
-        //
-        match sig {
-            ZdoSignalSkipStartup => {
-                log::info!("Initialize Zigbee stack");
-                enter_commission_mode(BdbMode::Initialization)
-            },
-
-            BdbSignalDeviceFirstStart(BdbStatus::Success) | BdbSignalDeviceReboot(BdbStatus::Success) => {
-                let is_new = self.is_factory_new();
-                log::info!("Device started up in {} mode.", if is_new {"factory-reset"} else {"commissioned"});
-                if is_new {
-                    enter_commission_mode(BdbMode::NetworkFormation)
-                } else {
-                    log::info!("Device reboot");
-
-                    /*** ? where did this come from?
-                    // Open for pairing for a moment.
-                    self.start_top_level_commissioning(BdbMode::NetworkSteering)
-                        .expect();
-                        //r .unwrap_or_else(|e| log::warn!("Failed handling '{}' (NOT new): {}", sig, e));
-                    ***/
-                }
-            },
-            BdbSignalDeviceFirstStart(st) | BdbSignalDeviceReboot(st) => {
-                log::warn!("{} failed with status = {}; retrying...", sig, st);
-
-                embassy_time::Timer::after_secs(1).await;
-                enter_commission_mode(BdbMode::Initialization)
-            },
-
-            BdbSignalFormation(BdbStatus::Success) => {
-                log::info!("Formed network successfully: Extended PAN ID: {}, PAN ID: {}, Channel:{}, Short Address: {:#06x}",
-                    self.get_extended_panid(),
-                    self.get_panid(),
-                    self.get_current_channel(),
-                    self.get_short_address()
-                );
-                enter_commission_mode(BdbMode::NetworkSteering)
-            },
-            BdbSignalFormation(st) => {
-                log::info!("Failed to form network: {}, st = {}", sig, st);
-
-                embassy_time::Timer::after_secs(1).await;
-                enter_commission_mode(BdbMode::NetworkFormation)
-            },
-
-            BdbSignalSteering(BdbStatus::Success) => {
-                log::info!("Network steering completed.");
-
-                // For the sensor to join, the coordinator must send "Permit Join" to the network.
-                //
-                // Note: Since we have the device pre-configured, no need for a long join window.
-                //
-                let () = self.open_network(JoinWindowSecs::_1MIN);
-
-                log::info!("Network is now open for pairing for {} minute(s).", 1);
-            },
-            BdbSignalSteering(st) => {
-                log::info!("Failed the network steering: st = {}", st);
-
-                embassy_time::Timer::after_secs(1).await;
-                enter_commission_mode(BdbMode::NetworkSteering)
-            }
-
-            ZdoSignalDeviceAnnce { short_addr, device_addr, .. } => {
-                log::info!("New device commissioned or rejoined: {:#06x} ({})", short_addr, device_addr);
-            },
-
-            // Authorization = the joining device has completed the Trust Center Link Key exchange (Zigbee 3.0).
+        match ev {
+            // Talk to the device (ZCL) only after this! Starting the IAS CIE address write already
+            // at Device Announce (code was different, back then..) led - repeatedly - to the
+            // key exchange timing out (status 1) and the sensor leaving the network.
             //
-            // Talk to the device (ZCL) only after this. Starting the IAS CIE address write already at
-            // Device Announce led - repeatedly - to the key exchange timing out (status 1) and the sensor leaving
-            // the network. A sleepy end device only polls its parent now and then, so our ZCL traffic likely
+            // A sleepy end device only polls its parent now and then, so our ZCL traffic likely
             // competed with the key exchange. (speculation)
             //
-            // Note: A rejoining (already authorized) device may not cause this signal. That's fine: it keeps
-            //      the CIE address and enrollment from the earlier join. (unverified)
-            //
-            ZdoSignalDeviceAuthorized { short_addr, device_addr, status: AuthStatus::Success, .. } => {
-                log::info!("Device authorized: {:#06x} ({})", short_addr, device_addr);
+            DeviceAuthorized { device_addr, status } => {
+                const SENSOR_EP = WiserSensor::SENSOR_EP;
+
                 self.sensor = Some((short_addr, device_addr));
 
-                // Tell the sensor who its CIE is. Many zone devices send "Zone Enroll Request" only after this.
+                // Tell the sensor who its CIE is. Many zone devices send "Zone Enroll Request"
+                // only after this.
                 //
                 // Note: Done for any authorized device; the only one we expect is the door/window sensor.
                 //
                 log::info!("Writing our IEEE address ({}) as IAS CIE address to {:#06x}, ep {}",
                     self.get_extended_address(), short_addr, SENSOR_EP);
 
-                self.write_ias_cie_address(short_addr, SENSOR_EP, my_ias_cie_ep)
+                self.write_ias_cie_address(short_addr, SENSOR_EP, Self::my_ias_cie_ep())
                     .unwrap_or_else(|e| log::error!("Failed to write IAS CIE address: {}", e));
-            },
-            ZdoSignalDeviceAuthorized { short_addr, device_addr, status, .. } => {
-                // 'Timeout' / 'Failed'. The device will leave the network.
-                log::warn!("Device {:#06x} ({}) failed authorization: {}", short_addr, device_addr, status);
-            },
 
-            NwkSignalPermitJoinStatus { is_opened_for } => {
-                let pan_id = self.get_panid();
-                match is_opened_for {
-                    Some(dur) =>
-                        log::info!("Network {} is open for {} seconds", pan_id, dur.as_secs()),
-                    None =>
-                        log::info!("Network {} closed, devices joining not allowed.", pan_id)
-                };
-            },
-
-            ZdoSignalLeaveIndication { short_addr, .. } => {
-                log::info!("Node {} is leaving the network.", short_addr);
+                // Battery reporting. Only after a (fresh) join, since we need the sensor's IEEE address from
+                // the authorization. A sensor that re-enrolls without a re-join keeps its earlier configuration.
+                //
+                // @claude: This is a different place than before (where the call was made as part of
+                //      'IasZoneEnrollReq' handling. This should be fine? Separates battery and IAS CIE.
+                //
+                self.setup_battery_reporting(short_addr, device_addr);
             },
 
             _ => {
-                log::info!("Zigbee APP signal: {sig}");
-            },
+                log::debug!("Commissioning heads up: {:?}", ev);
+            }
         }
     }
+}
+
+impl Node for MyCoordinator {
 
     /**
     * Run the received ZCL event through our logic.
@@ -241,22 +120,29 @@ impl Node for IasCoordinator {
     fn on_zcl_event(&mut self, ev: ZclEvent) {
         use ZclEvent::*;
 
-        // Obs.!
+        // Give the IAS CIE and PowerConfig handlers a first pick on the events.
         //
+        if self.ias_client.handle_zcl_event(ev) {
+            return;
+        }
+
+        // Obs.!
         //      We might want to know more about failed events. If so, the C side has 'CommonInfo'.
         //      We can pass an 'Either' here (instead of 'Result', that gives wrong vibes).
         //
         match ev {
-            SetAttrValue { .. } => {
-                // Not expected: we don't have application attributes. tbd. remove, once confirmed in practice.
-                log::warn!("Unexpected: {:?}", ev);
-            },
+            //r SetAttrValue { .. } => {
+            //r     // Not expected: we don't have application attributes. tbd. remove, once confirmed in practice.
+            //r     log::warn!("Unexpected: {:?}", ev);
+            //r },
 
             WriteAttrResp { .. } => {
                 // Expected as a response to 'write_ias_cie_address'.
                 log::info!("Write Attributes response: {:?}", ev);
             },
 
+            // tbd. move to -> ias_zone_client.
+            #[cfg(false)]
             IasZoneEnrollReq { ref header, zone_type, manuf_code, .. } => {
                 log::info!("Zone Enroll Request: zone type {:#06x}, manufacturer {:#06x}; accepting as zone {}",
                     zone_type, manuf_code, ZONE_ID);
@@ -290,6 +176,7 @@ impl Node for IasCoordinator {
                 }
             },
 
+            #[cfg(false)]   //r: in 'ias_zone_client'
             IasZoneStatusChangeNotif { zone_status, zone_id, .. } => {
                 // Bits (ZCL spec): 0 = alarm1 (e.g. open), 2 = tamper, 3 = battery low
                 let open = zone_status & 0x0001 != 0;

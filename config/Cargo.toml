@@ -1,6 +1,6 @@
 [package]
 name = "ezb-node-config"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2024"
 rust-version = "1.99"
 
@@ -11,52 +11,54 @@ prettyplease = { version = "0.3", optional = true }
 proc-macro2 = { version = "1.0", optional = true }
 serde = { version = "1.0", features = ["derive", "alloc"], default-features = false, optional = true }
 syn = { version = "3.0", features = ["full"], optional = true }
-toml = { version = "1.1.6", features = ["serde"], optional = true }
+toml = { version = "1.2", features = ["serde"], optional = true }
 
 itertools = { version = "0.15", optional = true }
 
 log = { workspace = true }
 
 # The library has two faces:
-#   - used from build.rs (feature = "gen")
+#   - used from build.rs (default features; activates "_gen"):
 #       - generates a source module from the TOML
-#       - MORE THAN ONE node types CAN BE ENABLED at once. THIS IS VITAL for the "apps" crate's demos, where demos
-#         represent different node types. For such a crate, all TOML -> code generation happens WITHIN THE SAME 'build.rs'
-#         run. Thus, it becomes a hard requirement to either not do node type features at all, or to allow multiple. :)
+#       - ALL node types ARE ENABLED at once. THIS IS VITAL e.g. for the "apps" crate's demos, where demos represent
+#         different node types. For such a crate, all TOML -> code generation happens WITHIN THE SAME 'build.rs' run.
+#         Thus, it becomes a _hard requirement_ to either not do node type features at all, or to allow multiple.
 #       - target: host
-#   - used from an application:
+#   - used from an application (via 'api'; not "_gen"):
 #       - only ONE of the node types is to be enabled
 #       - used by the code that got generated in the build
-#       - target: esp32-c6
+#       - target: devkit
 #
 # NOTE: This could be done in many ways. The author has attempted to balance between ability to express things build-
 #       time (i.e. to use features), which has documentary advantages, and simplicity overall.
 #
 [features]
-# Default: all node types, all device types.
-#
-#   Note: The defaults are _only_ applied for "gen" builds. For applications, 'ezb-node' stands in the middle and
-#       imports us without defaults, and with a specific end point type, plus device types.
-#
-default = ["coordinator", "router", "_all_dts"]
 
-# When using from 'build.rs'.
+# Default:
+#   What external applications use, in their '[build-dependencies]'. Generative, all node types, all device types.
+#   'ezb-node' (the 'api' level) also uses us, but steers the features individually, with a specific end point type,
+#   plus device types.
 #
-gen = [
-    "humantime-serde", "quote", "prettyplease", "proc-macro2", "serde", "syn", "toml", "itertools",
-]
+default = ["_gen", "coordinator", "router", "_all_dts"]
 
-# These for using in the application code.
+# All of these get enabled for '_gen'; only a single one for 'api' (non-gen).
 coordinator = []
 router = []
 #end_device_UNTESTED = []
 
+# When using from 'build.rs'.
+#
+_gen = [
+    "humantime-serde", "quote", "prettyplease", "proc-macro2", "serde", "syn", "toml", "itertools",
+]
+
 # --- Device types
 
-# Use by './Justfile', 'build.rs'
+# Used by './Justfile', 'build.rs'
 _all_dts = ["dt_color_dimmable_light", "dt_color_dimmer_switch", "dt_ias_cie"]
+
+# Marker that one of the 'dt's is enabled (used by 'build.rs').
 _any_dt = []
-    # enabled if any device type is enabled (used by 'build.rs')
 
 # implements SERVER side of (clusters):
 #   HA::on_off

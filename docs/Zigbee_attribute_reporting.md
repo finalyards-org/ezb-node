@@ -141,7 +141,7 @@ and not linear with time). The voltage is the more "raw" value.
 | Read Attributes Response | `ZclEvent::ReadAttrResp { info, variables, .. }` |
 | Report Attributes | `ZclEvent::ReportAttr { info, variables, .. }` |
 
-See `apps/demo/2/ias_coordinator.rs` (`setup_battery_reporting`).
+See `../apps/demo/2/my_coordinator.rs` (`setup_battery_reporting`).
 
 
 ### Expected log (demo 2)

@@ -22,15 +22,8 @@ CONFIG_PTHREAD_TASK_STACK_SIZE_DEFAULT=8192
 # This is likely vital, for having 'esp-zigbee-lib' respond in a timely manner.
 CONFIG_FREERTOS_HZ=1000
 
-# Avoids a register dump on panic.
-#
-# Not very pretty this one; can likely be worked upon..
-#
-CONFIG_ESP_SYSTEM_USE_EH_FRAME=y
-    # "not recommended to be used for production"
-
-# tbd. is this useful?  Would likely provide stack dump information when within ESP-IDF code???
-#CONFIG_ESP_SYSTEM_USE_FRAME_POINTER=y
+# Note: Do not use 'CONFIG_ESP_SYSTEM_USE_EH_FRAME=y' (DWARF unwind tables); costs ~180 KB
+CONFIG_ESP_SYSTEM_USE_FRAME_POINTER=y
 
 # Avoids a reboot-loop, if the C side were to panic.
 CONFIG_ESP_SYSTEM_PANIC_PRINT_HALT=y
@@ -47,13 +40,10 @@ CONFIG_LOG_MAXIMUM_LEVEL_VERBOSE=y
 # From esp-rs/esp-idf/sdkconfig.defaults[.nimble]
 #   -> https://github.com/esp-rs/esp-idf/blob/master/sdkconfig.defaults.nimble
 #
-# "Go figure..."
-#CONFIG_FREERTOS_IDLE_TASK_STACKSIZE=4096
 
 # Suppress deprecation warnings for legacy drivers still included in bindings
 CONFIG_I2C_SUPPRESS_DEPRECATE_WARN=y
 CONFIG_TWAI_SUPPRESS_DEPRECATE_WARN=y
-#r CONFIG_TOUCH_SUPPRESS_DEPRECATE_WARN=y
 
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
@@ -87,8 +77,12 @@ CONFIG_ESP_COEX_SW_COEXIST_ENABLE=n
 
 # Cannot switch off WiFi, and adjacent components (e.g. 'wpa_supplicant'). Can, however, adjust sub-features of it.
 
-# TCP/IP: No need for IPv6
+# TCP/IP:
+#   ”can save about 39 KB for firmware size and 2 KB RAM when the system is powered up and 7 KB RAM when the TCP/IP
+#   stack is running” (ESP-IDF Programming Guide)
 CONFIG_LWIP_IPV6=n
+
+CONFIG_LWIP_CHECK_THREAD_SAFETY=y
 
 #---
 # Newlib / picolibc
@@ -121,7 +115,9 @@ CONFIG_LIBC_NEWLIB=y
 #---
 # mbedTLS
 #
-# Optimizes the mbedTLS code size by disabling unused features.
+# Optimizes the mbedTLS code size by disabling features not needed by Zigbee.
+#
+# NOTE: If you were to use TCP/IP as well, do not apply this section!
 #
 # From: 'esp-zigbee-sdk' > ... / utils/example-common/sdkconfig.mbedtls_minimal :
 #   -> https://github.com/espressif/esp-zigbee-sdk/blob/main/examples/utils/example_common/sdkconfig.mbedtls_minimal
@@ -147,7 +143,6 @@ CONFIG_MBEDTLS_KEY_EXCHANGE_RSA=n
 #r CONFIG_MBEDTLS_KEY_EXCHANGE_RSA_PSK=n
 CONFIG_MBEDTLS_KEY_EXCHANGE_ECDHE_RSA=n
 
-# v6.0
 CONFIG_MBEDTLS_AES_ONLY_128_BIT_KEY_LENGTH=y
 CONFIG_MBEDTLS_CTR_DRBG_C=y
 CONFIG_MBEDTLS_HMAC_DRBG_C=n
@@ -168,9 +163,3 @@ CONFIG_MBEDTLS_SHA384_C=n
 # Note: Wifi is on unconditionally (on chips that support it); gets stripped away at linking.
 #
 CONFIG_ESP_WIFI_MBEDTLS_CRYPTO=n
-
-#---
-# EXPERIMENTAL
-# (aim: faster development builds)
-#
-#(nada)

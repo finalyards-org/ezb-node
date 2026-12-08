@@ -209,10 +209,9 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
     // demo 1/switch:
     // discover_server_clusters = ["HA::on_off", "HA::level_control"]
     //
-    #[cfg(false)]
     #[cfg(not(feature = "coordinator"))]
     {
-        for _cls in discover_server_clusters {
+        if let Some(_cls) = discover_server_clusters {
             todo!()
         }
     }

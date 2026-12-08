@@ -12,8 +12,8 @@ use ezb_node_apps::{
     set_panic_hook,
 };
 
-mod ias_coordinator;
-use ias_coordinator::IasCoordinator;
+mod my_coordinator;
+use my_coordinator::MyCoordinator;
 
 /**
 * The entry point.
@@ -58,7 +58,7 @@ async fn main(spawner: Spawner) {
 
 #[embassy_executor::task]
 async fn node_task() -> ! {
-    let zb_node = IasCoordinator::new()
+    let zb_node = MyCoordinator::new()
         .unwrap_or_else(|e| panic!("Failed to initialize the Zigbee node: {:?}", e));
 
     zb_node.run_loop() .await;

@@ -1,19 +1,19 @@
 // If targeting embedded, add ability to use 'alloc'
-#![cfg_attr(not(feature = "gen"), no_std)]
+#![cfg_attr(not(feature = "_gen"), no_std)]
 
 // IDE: don't suggest 'assert_eq!'
 #![allow(clippy::assert_eq_with_expected_predicate)]
 
 extern crate alloc;
 
-#[cfg(feature = "gen")]
+#[cfg(feature = "_gen")]
 mod r#gen;
-#[cfg(feature = "gen")]
+#[cfg(feature = "_gen")]
 pub use r#gen::*;
 
 use log as _;   // don't warn even if no logging is used
 
-#[cfg(not(feature = "gen"))]
+#[cfg(not(feature = "_gen"))]
 mod non_gen;
 
 // 'gen' gets two things from keeping the structs it generates in the build:
@@ -48,7 +48,7 @@ pub struct Config {
     pub endpoints: BTreeMap<u8, Endpoint>,
 }
 
-#[cfg(not(feature = "gen"))]
+#[cfg(not(feature = "_gen"))]
 #[allow(dead_code)]
 /// Commentary code (not necessarily run), to define the invariants.
 impl non_gen::InvariantCheck for Config {

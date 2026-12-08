@@ -1,4 +1,4 @@
-#![cfg(feature = "gen")]
+#![cfg(feature = "_gen")]
 
 use std::{
     borrow::Cow,

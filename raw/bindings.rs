@@ -518,6 +518,38 @@ impl Default for ezb_af_ep_config_t {
     }
 }
 
+impl ezb_zcl_config_report_record_s {
+    /// Create @ezb_zcl_config_report_record_s for SEND (client fields).
+    ///
+    /// @param attr_type Type of the attribute. ('ezb_zcl_attr_type_t')
+    /// @param min_interval Minimum reporting interval in seconds (0x0001-0xFFFE). Use 0 for immediate reporting.
+    /// @param max_interval Maximum reporting interval in seconds (0x0001-0xFFFE). Use 0xFFFF to disable periodic reporting.
+    /// @param reportable_change Minimum change to attribute value that triggers a report.
+    ///         Required for analog attributes. Must match attr_type size.
+    //
+    // note: For now, attributes are just flattened after 'attr_id'. We could bundle them (as Rust types), but it easily becomes
+    //      a matter of abstracting too much. AS LONG AS THIS REMAINS within 'raw' and 'api', we can have abstractions.
+    //      Just make sure that raw abstractions do not leak to applications!
+    //
+    //      For now, let's just focus on keeping 'bindgen' out of the names that 'api' sees.
+    //
+    pub fn new_send(attr_id: u16, attr_type: u8, min_interval: u16, max_interval: u16, reportable_change: ezb_zcl_attr_variable_t) -> Self {
+
+        Self {
+            direction: EZB_ZCL_REPORTING_SEND as u8,    // 0
+            attr_id,
+            __bindgen_anon_1: ezb_zcl_config_report_record_s__bindgen_ty_1 {
+                client: ezb_zcl_config_report_record_s__bindgen_ty_1__bindgen_ty_1 {
+                    attr_type,
+                    min_interval,
+                    max_interval,
+                    reportable_change,
+                }
+            }
+        }
+    }
+}
+
 /// List of known 'esp_zigbee_lib' error codes (carried as: 'ezb_err_t' == C 'int')
 ///
 /// The values are available in the bindgen output. We just group them logically together,

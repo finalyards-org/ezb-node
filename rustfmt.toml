@@ -13,9 +13,8 @@ imports_layout = "Vertical"
 
 # Add comma to end of lists (note: helps with diffs!)
 trailing_comma = "Vertical"
-  # Vertical is default
 
-# Ryhmittele importit (Std, External, Crate)
+# Group the imports (Std, External, Crate)
 group_imports = "StdExternalCrate"
 
 # Formatting doc-comments.

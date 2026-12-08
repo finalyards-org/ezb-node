@@ -160,7 +160,7 @@ This gives you a stable, reproducible footing, with most of the underlying tools
 
 	>Note: DO NOT use the bindgen CLI `apt` package - it lags behind the `cargo` one.
 
-- `just` and `jq` (optional; for easier demo launch)
+- `just` and `jq` (optional; developer tools might use these)
 
 	```
 	$ sudo apt install just jq

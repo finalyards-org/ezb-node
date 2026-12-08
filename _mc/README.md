@@ -1,8 +1,9 @@
 >---
 >
->‼️ THIS IS A COPY of a document in another repo: [Den.edge](https://github.com/finalyards/Den.edge).
+> This document serves also some *other* repos:
+>   - [Demo.edge](https://github.com/finalyards/Demo.edge)
 >
->You might not have access to that one. If changes are to be proposed, they should be fed in *that* repo - or a mutually usable approach be engineered.
+>You might not have access to those. If changes are to be proposed, they should be fed in *here* and potentially reflected in the other repos.
 >
 >---
 

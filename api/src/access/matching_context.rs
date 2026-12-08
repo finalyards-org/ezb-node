@@ -7,12 +7,13 @@ use core::{
 };
 
 use embassy_sync::{
-    blocking_mutex::raw::ThreadModeRawMutex,
+    //r blocking_mutex::raw::ThreadModeRawMutex,
     channel::{Channel, DynamicReceiver, TrySendError},
 };
 
 use async_stream::stream;
 use futures_util::Stream;
+use mutex::raw_impls::cs::CriticalSectionRawMutex;
 
 use ezb_node_raw::{
     ezb_af_profile_id_e,
@@ -36,7 +37,18 @@ use crate::{
 
 const CHANNEL_CAPACITY: usize = 8;
 
-type ChannelT = Channel<ThreadModeRawMutex, Option<(ShortAddr,MatchResponse)>, CHANNEL_CAPACITY>;
+// tbd. 'ThreadModeRawMutex' would do, but (since 'embassy-sync' 0.9) it comes from 'embassy-executor'
+//      and the author dislikes having a dependency on that (in 'api' level; this would be the only
+//      reason to have one).
+//
+//      Another way is to make 'M: RawMutex' and let the application provide a 'ThreadModeRawMutex'.
+//
+//      A third is to use 'CriticalSectionRawMutex', which is slightly stricter but available via
+//      'mutex' crate.
+//
+//type ChannelT = Channel<ThreadModeRawMutex, Option<(ShortAddr,MatchResponse)>, CHANNEL_CAPACITY>;
+
+type ChannelT = Channel<CriticalSectionRawMutex, Option<(ShortAddr,MatchResponse)>, CHANNEL_CAPACITY>;  // for now
 
 /**
 * Carries out a groupcast call on the Zigbee network, listing all devices (which are receiving on

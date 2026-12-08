@@ -1,17 +1,21 @@
-# Wiser window/door sensor
+# Wiser window/door sensor (CCT591011)
 
 ![](.images/wiser-door-sensor.png)
 
-Model: 
-
-- CCT591011
-
-References:
+**Vendor information:**
 
 - Schneider Electric > ["Window/door sensor, Wiser, white"](https://www.se.com/eg/en/product/CCT591011/window-door-sensor-wiser-white/)
+	- data sheet: [first here](https://www.se.com/eg/en/product/CCT591011/window-door-sensor-wiser-white/) -> Main Documents / Product Datasheet (PDF; Schneider Electric)
+
+		> Note: Direct link to the PDF would be a 1-hour valid temporary, expiring link.
+
 - Price: £25 (Nov'26)
 
+<!-- #hidden: not listing, since Zigbee2mqtt's page doesn't bring much deeper details (timing, default reporting etc.).
+**Protocol details:**
+
 - Zigbee2mqtt [data](https://www.zigbee2mqtt.io/devices/CCT591011_AS.html)
+-->
 
 ## Operating
 
@@ -68,6 +72,8 @@ I (5432784) 2_door::ias_coordinator: Attribute (PowerConfig): ZclAttr { id: Attr
 ```
 
 - [ ] What is the `PowerConfig` cluster / Attribute 256?
+
+	- One candidate is the "alive signal: 48/day", mentioned in the Product Data sheet.
 
 
 ## Versions

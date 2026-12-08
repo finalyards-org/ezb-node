@@ -6,7 +6,7 @@
 #   Keep this aligned with '{project folder}/raw/Cargo.toml':
 #   <<
 #     [[package.metadata.esp-idf-sys.extra_components]]
-#     remote_component = { name = "espressif/esp-zigbee-lib", version = "2.*" }
+#     remote_component = { name = "espressif/esp-zigbee-lib", version = "2.0.1" }
 #   <<
 #
 # References:
@@ -17,5 +17,5 @@ targets:
   - esp32c6
 
 dependencies:
-  espressif/esp-zigbee-lib: "2.*"
+  espressif/esp-zigbee-lib: "2.0.1"
   idf: ">=6.1"

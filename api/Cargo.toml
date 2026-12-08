@@ -1,6 +1,6 @@
 [package]
 name = "ezb-node"
-version = "0.0.1"
+version = "0.0.3"
 edition = "2024"
 rust-version = "1.99"
 
@@ -8,7 +8,7 @@ rust-version = "1.99"
 ezb-node-raw = { workspace = true }
 ezb-node-config = { workspace = true, default-features = false, features = [] }   # "coordinator"|"router"|"end_device"
 
-embassy-sync = { version = "0.8.0", features = ["std"] }    # "std": thread mode
+embassy-sync = { version = "0.9" }
 embassy-time = { workspace = true }
 
 # 'esp-idf-svc' is vital because:
@@ -18,7 +18,7 @@ esp-idf-svc = { workspace = true, default-features = false, features = ["std", "
 
 log.workspace = true
 
-async-stream = { version = "0.3.6", optional = true }
+async-stream = { version = "0.3", optional = true }
 futures-util = { version = "0.3", optional = true }
 strum = { version = "0.28", features = ["derive"] }
 

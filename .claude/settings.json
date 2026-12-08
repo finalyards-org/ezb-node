@@ -15,7 +15,10 @@
       "Bash(git push*)",
       "Bash(espflash*)",
       "Read(./.env*)",
-      "Read(**/*secret*)"
+      "Read(**/*secret*)",
+      "Read(./_mc/**)", "Grep(./_mc/**)",
+      "Read(./_ai/**)", "Grep(./_ai/**)",
+      "Read(**/~*)", "Grep(**/~*)"
     ]
   }
 }

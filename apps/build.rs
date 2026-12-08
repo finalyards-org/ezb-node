@@ -31,7 +31,7 @@ fn main() -> Result<()> {
     #[cfg(false)]   // DEBUG
     {
         env::vars().for_each(|(a, b)| { eprintln!("{a}={b}"); });
-        panic!();
+        core::process::exit(1);
     }
 
     ensure_no_sdkconfig();

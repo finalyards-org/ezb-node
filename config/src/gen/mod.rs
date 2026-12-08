@@ -1,4 +1,4 @@
-#![cfg(feature = "gen")]
+#![cfg(feature = "_gen")]
 
 use std::{
     string::String,
@@ -78,7 +78,7 @@ pub fn convert_toml(toml: &str) -> Result<String,ConfigError> {
     let mut is_coordinator = false;
 
     // Feature notes:
-    //      - The 'build.rs' side (feature = "gen") DOES NOT use coordinator/router/end_device features.
+    //      - The 'build.rs' side (feature = "_gen") DOES NOT use coordinator/router/end_device features.
     //      - by parsing all possible node types, we may allow the user to get better error messages
     //      - We also don't create '#[cfg]' barriers in the generated output (we could!), avoiding complexity.
     //        Just expect the user to bring in enough features.

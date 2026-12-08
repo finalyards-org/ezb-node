@@ -1,15 +1,4 @@
-//use bitflags::bitflags;
-
 use log;
-
-/*r use embassy_sync::{
-    blocking_mutex::ThreadModeMutex,
-    channel::{
-        Channel,
-        DynamicReceiver,
-        DynamicSender,
-    }
-};*/
 
 use ezb_node_raw::{
     esp_zigbee_launch_mainloop,
@@ -30,21 +19,12 @@ use crate::{
     },
     AppSignal,
     Config,
-    /*r Error::{
-        self,
-        AlreadyInUse,
-        InitializationFailed
-    },*/
     EspError,
     EzbError,
-    //r IeeeAddr,
     ZclEvent,
     zcl_event::ZclParseError,
-    //r utils::PascalString,
     ZigbeeDev,
 };
-
-//use ezb_node_config::{ChannelMask, CommonFields, Endpoint, NodeType};
 
 // 'false' for now, to keep similarity with C examples.
 const AUTO_START: bool = false;
@@ -96,25 +76,8 @@ pub(crate) fn zigbee_task(cfg: &'static Config) -> ! {
         // ezb_zcl_core_action_handler_register(esp_zigbee_zcl_core_action_handler);
         //
         let () = unsafe {
-            ezb_zcl_core_action_handler_register( Some(crate::node::zigbee_task::zcl_action_handler) );
+            ezb_zcl_core_action_handler_register( Some(zcl_action_handler) );
         };
-    }
-
-    // THIS BLOCK CAN LIKELY BE DISMISSED.
-    //
-    // Note: IF such call were to be needed, this is probably a good place to have it.
-    //
-    #[cfg(feature = "coordinator")]
-    #[cfg(false)]
-    {
-        let NodeType::CoordinatorConfig { ref pre_configured_devices, .. } = cfg.node;
-
-        if ! pre_configured_devices.is_empty() {
-            // Should we call this? "Enable Trust Center to require install code for joining."
-            EzbError::wrap( unsafe {
-                ezb_secur_set_ic_required(true)
-            }) .unwrap();
-        }
     }
 
     //    ESP_ERROR_CHECK(esp_zigbee_start(false));
@@ -140,6 +103,9 @@ pub(crate) fn zigbee_task(cfg: &'static Config) -> ! {
 
 /**
 * Handler for Zigbee APP signals.
+*
+* @todo Is this called as an interrupt routine, or a normal one? Affects the choice of Mutex
+*       for guarding the 'Channel'. ISR: Critical...; normal C code: ThreadModeRawMutex (from 'embassy_executor').
 */
 // typedef void *ezb_app_signal_t;
 // typedef uint16_t ezb_app_signal_type_t;
@@ -196,15 +162,4 @@ extern "C" fn zcl_action_handler(action_id: ezb_zcl_core_action_callback_id_t /*
         log::error!("[internal] Failure in channel; 'ZclEvent' skipped: {:?}", err);
         return;
     }
-}
-
-/// Helper function (for debugging).
-///
-/// @return true if we are within an ISR; false if (more safely) in Zigbee task (Thread mode).
-#[cfg(false)]
-fn debug_is_it_isr() -> bool {
-    todo!()
-
-    // 'esp-idf-sys' does not seem to provide such, but if we FFI to C level 'xPortInIsrContext()'
-    // that gives the info.
 }

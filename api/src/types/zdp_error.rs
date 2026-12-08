@@ -50,7 +50,7 @@ pub enum ZdpError {
     /// and may succeed. (+ 2.1.0)
     TemporaryFailure,
 
-    _Other(u8)
+    //r _Other(u8)
 }
 
 impl ZdpError {
@@ -62,7 +62,7 @@ impl ZdpError {
     //
     pub(crate) fn new(v: ezb_zdp_status_e) -> Option<Self> {
         #[allow(non_camel_case_types)]
-        type e = ezb_zdp_status_e;  // trick to make sure 'match' treats them as enums
+        type e = ezb_zdp_status_e;  // trick; make 'match' treat them as enums
 
         match v {
             e::EZB_ZDP_STATUS_SUCCESS => None,
@@ -88,10 +88,12 @@ impl ZdpError {
             e::EZB_ZDP_STATUS_BAD_KN_METHOD         => Some(Self::BadKnMethod),
             e::EZB_ZDP_STATUS_TEMPORARY_FAILURE     => Some(Self::TemporaryFailure),
 
+            /***r
             _ => {
                 log::warn!("Unknown ZDP error code: {} ({})", v, v as u32);
                 Some(Self::_Other(v as u8))
             }
+            ***/
         }
     }
 

@@ -434,7 +434,7 @@ impl ZclEvent {
                     //  - one success, but also fails?
                 }
 
-                let mut failures: Vec<(AttrId, ZclError)> = fails.into_iter().map(|x| {
+                let failures: Vec<(AttrId, ZclError)> = fails.into_iter().map(|x| {
                     match x {
                         ConfigReportRspVariableEntry::Success => unreachable!(),
                         ConfigReportRspVariableEntry::Failure{attr_id, status} => {

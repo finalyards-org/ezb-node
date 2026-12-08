@@ -7,17 +7,18 @@ default:
 # This is only for commentary purposes.
 nightly := ""
 
-alias b:= build
+alias ba:= build-all
 alias bc:= build-coordinator
 alias br:= build-router
-#
-alias ba:= build-all
+alias brb:= build-router-bare
 
 build: build-coordinator
 
 # Note: To check that "code builds", please use this. Because of conditional compilation,
 #	all node types need to be addressed.
-build-all: build-coordinator build-router \
+build-all: \
+	build-coordinator \
+	build-router \
 	build-router-bare
 
 build-coordinator:

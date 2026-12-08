@@ -178,6 +178,7 @@ $(_BIND_RS) $(_TMP)/wrap.c &: wrap.h $(addsuffix /*.h, $(_ESP_ZIGBEE_LIB_INCLUDE
 	    --allowlist-var 'EZB_ERR_.+' \
 	    --allowlist-var 'EZB_INVALID_AF_EP_DESC' \
 	    --allowlist-var 'EZB_ZCL_CLUSTER_.+' \
+	    --allowlist-var 'EZB_ZCL_REPORTING_.+' \
 	    --allowlist-var 'ESP_ZIGBEE_VER' \
 	    \
 			$(addprefix --blocklist-var ,$(_BLOCKLIST_VARS)) \

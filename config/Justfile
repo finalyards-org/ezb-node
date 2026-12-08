@@ -6,18 +6,22 @@
 #     $ just {--list|{..target..}}
 #   <<
 #
-alias b := build
+alias ba := build-all
 alias t := test
 
 default:
 	@just --list
 
-build:
-	cargo build --release --features gen,coordinator,router,_all_dts
-	cargo build --release --features coordinator,_all_dts --no-default-features
-	cargo build --release --features router,_all_dts --no-default-features
+build-all:
+	# "gen": default features
+	cargo build --release
+	# "non-gen" / use via 'api': build separately for each node type
+	cargo build --release --no-default-features --features coordinator,_all_dts
+	cargo build --release --no-default-features --features router,_all_dts
 
 test:
-	cargo test --features gen,coordinator,router,_all_dts
-	cargo test --features coordinator,_all_dts  --no-default-features
-	cargo test --features router,_all_dts  --no-default-features
+	# "gen": default features
+	cargo test
+	# "non-gen" / use via 'api': build separately for each node type
+	cargo test --no-default-features --features coordinator,_all_dts
+	cargo test --no-default-features --features router,_all_dts

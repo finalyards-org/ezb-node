@@ -18,7 +18,7 @@ fn main() {
         // If 'gen':
         //  - multiple node types can be enabled (one needs to be)
         //
-        #[cfg(feature = "gen")]
+        #[cfg(feature = "_gen")]
         {
             if roles == 0 {
                 eprintln!("🛑 [generation] Please enable one (or more) of: {}", role_features);
@@ -29,7 +29,7 @@ fn main() {
         // If using in an application:
         //  - only one node type (coordinator, router, end device) is to be enabled
         //
-        #[cfg(not(feature = "gen"))]
+        #[cfg(not(feature = "_gen"))]
         {
             if roles == 0 {
                 eprintln!("🛑 Please enable one of: {}", role_features);

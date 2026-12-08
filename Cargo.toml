@@ -14,7 +14,7 @@ ezb-node = { path = "api" }
 ezb-node-raw = { path = "raw" }
 ezb-node-config = { path = "config", default-features = false }
 
-embassy-time = { version = "0.5.1", features = ["log"] }
+embassy-time = { version = "0.5", features = ["log"] }
 
 embuild = { version = "0.33", features = ["espidf"] }
 
@@ -23,9 +23,9 @@ embuild = { version = "0.33", features = ["espidf"] }
 # Note: sub-projects cannot use 'default-features =false', unless we use it here, as well.
 #       This means someone *wanting* defaults needs to declare 'default-features = true'. It's ok.
 #
-esp-idf-hal = { version = "0.47", default-features = false }
-esp-idf-svc = { version = "0.53", default-features = false }
-esp-idf-sys = { version = "0.38", default-features = false }
+esp-idf-hal = { version = "0.48", default-features = false }
+esp-idf-svc = { version = "0.54", default-features = false }
+esp-idf-sys = { version = "0.39", default-features = false }
 
 log = { version = "0.4" }
 
@@ -45,7 +45,8 @@ opt-level = "s"
 
 # Take latest/specific git versions.
 #
-#|[patch.crates-io]
-#|esp-idf-hal = { git = "https://github.com/esp-rs/esp-idf" } #, rev = "..."
-#|esp-idf-svc = { git = "https://github.com/esp-rs/esp-idf" }
-#|esp-idf-sys = { git = "https://github.com/esp-rs/esp-idf" }
+# commit 7472157: support for 'espressif/w5500' component 2.x (not needed here, but crucial for a downstream project).
+#[patch.crates-io]
+#esp-idf-hal = { git = "https://github.com/esp-rs/esp-idf", rev = "7472157" }
+#esp-idf-svc = { git = "https://github.com/esp-rs/esp-idf", rev = "7472157" }
+#esp-idf-sys = { git = "https://github.com/esp-rs/esp-idf", rev = "7472157" }

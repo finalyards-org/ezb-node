@@ -1,4 +1,4 @@
-#![cfg(not(feature = "gen"))]
+#![cfg(not(feature = "_gen"))]
 
 #[allow(dead_code)]
 pub(crate) trait InvariantCheck {

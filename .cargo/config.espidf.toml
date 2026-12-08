@@ -68,7 +68,6 @@ MCU = "esp32c6"
 # Versions supported by 'esp-idf-sys', -> https://github.com/esp-rs/esp-idf-svc/blob/6292a2f9a041c6f1370c66678f360c164aef93a3/.github/workflows/ci.yml#L30-L37
 #
 ESP_IDF_VERSION = "6.1.1"
-#ESP_IDF_VERSION = "5.5.6"
 
 ESP_IDF_TOOLS_INSTALL_DIR = "global"
     # "out":        '{cargo output}/espressif'
@@ -80,18 +79,6 @@ ESP_IDF_TOOLS_INSTALL_DIR = "global"
 #
 ESP_IDF_PROJECT_DIR = { value = ".", relative = true }
     # tbd. Try whether this matters...
-
-# ESP_IDF_SDKCONFIG
-#
-# No entry:
-#   - build works
-#   - 'sdkconfig' gets generated in {out-dir}
-#   - things work
-#
-# Just DO NOT place 'sdkconfig' in the sub-project you work in. If you do, it will silently persist the state
-# and confuse/break builds!!!
-#
-#ESP_IDF_SDKCONFIG = { value = "../sdkconfig", relative = true }
 
 # Since the file contains things like stack size, it is regarded belonging to the application's custody.
 # Trick: Use '../' to work equally well in 'raw', 'api', 'apps'.
@@ -138,8 +125,7 @@ BINDGEN_EXTRA_CLANG_ARGS="-Wno-expansion-to-defined"
 #
 # Component list maintained in: https://github.com/finalyards-org/esp-idf.embassy / branch 'skinned'
 #
-# SUITABLE FOR ESP-IDF 6.1.1
-#
+# 6.1.1
 ESP_IDF_COMPONENTS = """\
     main;\
     driver;\
@@ -156,9 +142,3 @@ ESP_IDF_COMPONENTS = """\
     lwip;\
     nvs_flash;\
 """
-
-# Was in ESP-IDF 5.5.x
-#ESP_IDF_COMPONENTS = """\
-#  cxx;newlib;freertos;esp_hw_support;heap;log;soc;hal;esp_rom;esp_common;esp_system;riscv;main;driver;\
-#  vfs;nvs_flash;wear_levelling;fatfs;spiffs;\
-#"""

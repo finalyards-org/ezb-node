@@ -1,4 +1,4 @@
-#![cfg(feature = "gen")]
+#![cfg(feature = "_gen")]
 
 /**
 * Structs that describe the expected TOML content.

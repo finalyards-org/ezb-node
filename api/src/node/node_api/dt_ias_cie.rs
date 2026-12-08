@@ -1,7 +1,10 @@
 // 'NodeApi' methods that are IAS CIE device type specific.
 #![cfg(feature = "dt_ias_cie")]
 
-use ezb_node_raw::ezb_nwk_get_extended_address;
+use ezb_node_raw::{
+    ezb_nwk_get_extended_address,
+    ezb_zcl_ias_zone_enroll_rsp_code_t,
+};
 
 use crate::{
     error::EzbError,
@@ -9,13 +12,12 @@ use crate::{
 };
 
 use super::{
-    Node,
     ZigbeeGuard,
 };
 
-/// Provide applications' event handlers access to (parts of) the C level API.
-///
-impl<T: Node> NodeApiIasCie for T {}
+//r /// Provide applications' event handlers access to (parts of) the C level API.
+//r ///
+//r impl<T: Node> NodeApiIasCie for T {}
 
 /// Access to methods of the 'esp_zigbee_lib' from a context (application RTOS thread) that
 /// requires locking.
@@ -120,8 +122,8 @@ pub trait NodeApiIasCie {
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IasZoneEnrollResponse {
-    Success = ezb_node_raw::ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_SUCCESS as u8,
-    NotSupported = ezb_node_raw::ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_NOT_SUPPORTED as u8,
-    NotPermitted = ezb_node_raw::ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_NOT_PERMITTED as u8,
-    TooManyZones = ezb_node_raw::ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_TOO_MANY_ZONES as u8,
+    Success = ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_SUCCESS as u8,
+    NotSupported = ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_NOT_SUPPORTED as u8,
+    NotPermitted = ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_NOT_PERMITTED as u8,
+    TooManyZones = ezb_zcl_ias_zone_enroll_rsp_code_t::EZB_ZCL_IAS_ZONE_ENROLL_RESPONSE_CODE_TOO_MANY_ZONES as u8,
 }

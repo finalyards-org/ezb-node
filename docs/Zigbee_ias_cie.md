@@ -317,7 +317,7 @@ See `docs/Zigbee_attribute_reporting.md`.
 | Zone Status Change Notification | `ZclEvent::IasZoneStatusChangeNotif { zone_status, zone_id, delay, .. }` |
 
 `NodeApiIasCie` and `IasZoneEnrollResponse` are available with the `dt_ias_cie` feature. See
-`apps/demo/2/ias_coordinator.rs` for a complete example.
+`../apps/demo/2/my_coordinator.rs` for a complete example.
 
 
 <!-- Editor's note: likely duplicated in `apps/demo/2/README.md` -->

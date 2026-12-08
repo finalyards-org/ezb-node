@@ -1,16 +1,16 @@
 # CLAUDE.md
 
-Rust library for building Zigbee nodes (coordinator / router) on ESP32-C6, on top of Espressif's
-`esp-zigbee-sdk` 2.x (C). Stack: ESP-IDF 6.1.x + `esp-idf-sys/-svc/-hal` (std, FreeRTOS), Embassy async
-on the application side.
+Rust library for building Zigbee nodes (coordinator / router) on ESP32-C6, on top of Espressif's `esp-zigbee-sdk` 2.x (C). Stack: ESP-IDF 6.1.x + `esp-idf-sys/-svc/-hal` (std, FreeRTOS), Embassy async on the application side.
 
-Current focus: 
+Current focus:
 
-- revisiting the project; do things look in place, does it build etc.
-	- updating to ESP-IDF 6.1.1
-	- building with a restricted set of components, for faster clean builds
+- **{user fills in here}**
+
+Previous focus (achieved):
+
 - `apps/demo/2` — an IAS CIE coordinator reading a Wiser CCT591011 door/window sensor.
-	- This has not yet worked; aiming to make it work in reality is a priority.
+	- Works. ✅
+
 
 ## Layers (workspace: raw, api, apps, config)
 
@@ -41,14 +41,8 @@ Dependency direction: apps → api → (raw, config). Do not use `raw` types in 
 
 - Rust target folder is common for all projects at `~/target` (not the usual `./target`).
 - Avoid `cargo clean` unless really needed; clean builds take >1min, due to `esp-idf-sys`. A clean build should be needed only after ESP-IDF version changes, and/or for build debugging.
-- `Justfile`s are developer helpers and the source of truth for build commands, but documentation (`README`s etc.)
-  shows the full commands (not `just ...`). Dev flags like `-vv`, `--jobs 1` stay in (intentional).
-  - Keeping docs and `Justfile`s in sync is NOT an enforced process. `tools/check-docs.sh` and the
-    `<!-- just: {path/to/Justfile} {recipe} -->` markers remain in the repo, but are not in active use: don't run
-    the script as a routine step, and don't add markers on your own.
-  - The developer may leave HTML comments in `.md` files explaining the intent of a section/command. Use them to
-    tell a real documentation error from an intentional difference; point out real errors, don't fix
-    doc/Justfile drift unasked.
+- `Justfile`s are developer helpers and the source of truth for build commands, but documentation (`README`s etc.) aims at prefering raw `cargo` commands.
+  - The developer *may* leave HTML comments in `.md` files explaining the intent of a section/command. Use them to tell a real documentation error (compared to the `Justfile` contents) from an intentional difference; point out real errors, don't fix doc/Justfile drift unasked.
 
 ## Commands
 
@@ -84,8 +78,7 @@ ASK FIRST (or leave for the user to run):
 
 ## Documentation
 
-README.md (overview), DESIGN.md, DETAILS.md, TRACK.md (upstream tracking), TODO_AI.md (open design
-questions, in Finnish), `apps/README.md`, `apps/demo/2/README.md`, `DEVS/`.
+README.md (overview), DESIGN.md, DETAILS.md, TRACK.md (upstream tracking), TODO_AI.md (open design questions, in Finnish), `apps/README.md`, `apps/demo/2/README.md`, `DEVS/`.
 
 - `DEVS/` has more informal (casual) notes to other developers. It shall not be referenced from the rest of the repo.
 
