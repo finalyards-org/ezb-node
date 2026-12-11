@@ -11,9 +11,8 @@ use itertools::Itertools;
 /**
  * Structs that describe the expected TOML content.
  *
- * For structs where inner validation is needed (set of valid values etc.)
- * we may provide parsing functions. This keeps all the errors on the build
- * side of things.
+ * For structs where inner validation is needed (set of valid values etc.) we may provide parsing
+ * functions. This keeps all the errors on the build side of things.
  */
 use serde::{
     Deserialize,
@@ -80,8 +79,7 @@ pub enum NodeSection {
         allow_open_pairing: bool,
         #[serde(with = "humantime_serde")]
         ed_timeout: Duration,
-        // tbd. allow only certain durations in validation (which is not to be here..): "10s", ...
-        // "16384 minutes"; see 'ezb_new_ed_timeout_e'
+        // tbd. allow only certain durations in validation (which is not to be here..): "10s", ... "16384 minutes"; see 'ezb_new_ed_timeout_e'
         #[serde(with = "humantime_serde")]
         keep_alive: Duration,
     },
@@ -91,9 +89,8 @@ pub enum NodeSection {
 #[derive(Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct PreConfiguredDevice {
-    /// This is *only* a descriptive name; can be used for error messages,
-    /// though. It is not needed by the underlying 'esp_zigbee_sdk', but
-    /// might prove useful for the human managing a configuration.
+    /// This is *only* a descriptive name; can be used for error messages, though. It is not needed
+    /// by the underlying 'esp_zigbee_sdk', but might prove useful for the human managing a configuration.
     #[serde(rename = "log_name")]
     pub(crate) _name: String,
 
@@ -115,22 +112,20 @@ pub struct EndpointConfig {
 }
 
 impl EndpointConfig {
-    // tbd. instead of '.parse', use 'serde(deserialize_with = ...' on
-    // 'instances'
+    // tbd. instead of '.parse', use 'serde(deserialize_with = ...' on 'instances'
 
-    /// Convert 'String' to 'u8' and also validate the values are valid endpoint
-    /// indices.
+    /// Convert 'String' to 'u8' and also validate the values are valid endpoint indices.
+    ///
     //r? #[deprecated]
     pub(crate) fn parse(
-        /* mut */ self,
+        /*mut*/ self,
     ) -> Result<(EndpointDefaults, BTreeMap<u8, EndpointInstance>), ConfigError> {
         let a = self.defaults;
 
         // Remove '.defaults'
         //
-        // NOTE: google.ai claims that Serde automatically removes an explicitly
-        // stated key (.defaults)      from such a flattened map. It
-        // this is so, we can safely remove this.
+        // NOTE: google.ai claims that Serde automatically removes an explicitly stated key (.defaults)
+        //      from such a flattened map. It this is so, we can safely remove this.
         #[cfg(false)]
         let _ = self.instances.remove("defaults");
 
@@ -170,21 +165,20 @@ pub struct EndpointDefaults {
 pub struct EndpointInstance {
     pub device_type: DeviceType,
 
-    /// In addition to the clusters brought in by the '.device_type', add some
-    /// more. Optional.
+    /// In addition to the clusters brought in by the '.device_type', add some more. Optional.
     #[serde(default)] // optional
     pub additional_client_clusters: Vec<Cluster>,
     #[serde(default)] // optional
     #[cfg(false)]
     pub additional_server_clusters_NOT_YET: Vec<Cluster>, // enable if needed
 
-    /// Clusters (client and/or server) that a binding candidate must provide,
-    /// in order for the join to take place. FOR ROUTER AND END DEVICE ONLY.
+    /// Clusters (client and/or server) that a binding candidate must provide, in order for the join
+    /// to take place. FOR ROUTER AND END DEVICE ONLY.
     ///
-    /// @note We need to sometimes let it exist also for a Coordinator, and just
-    /// not be used (we'll     give an alert later, if it does exist). This
-    /// is for cases where coordinator *and* some     other node type are
-    /// enabled ("gen" allows this).
+    /// @note We need to sometimes let it exist also for a Coordinator, and just not be used (we'll
+    ///     give an alert later, if it does exist). This is for cases where coordinator *and* some
+    ///     other node type are enabled ("gen" allows this).
+    ///
     //let it always exist: #[cfg(any(feature = "router" /*, feature = "end_device_NOT_YET"*/))]
     #[serde(default)] // optional
     pub discover_server_clusters: Option<Vec<Cluster>>,
@@ -206,8 +200,8 @@ pub enum DeviceType {
     HA_IasCie,
 }
 
-// Note: Supported clusters are not feature-flagged. Would be too much hassle to
-// selectively include      them all.
+// Note: Supported clusters are not feature-flagged. Would be too much hassle to selectively include
+//      them all.
 #[derive(Deserialize, Debug)]
 #[allow(non_camel_case_types)]
 pub enum Cluster {
@@ -221,9 +215,9 @@ pub enum Cluster {
     HA_IasZone,
 }
 
-/// Deserialize a MAC address "4030 59FF FE9E 7D3D" (as printed on devices; MSB
-/// first) into a 'u64' (0x4030_59FF_FE9E_7D3D). Byte order towards the C side
-/// is the 'api' level's concern.
+/// Deserialize a MAC address "4030 59FF FE9E 7D3D" (as printed on devices; MSB first) into a 'u64'
+/// (0x4030_59FF_FE9E_7D3D). Byte order towards the C side is the 'api' level's concern.
+///
 fn mac_address<'de, D>(deserializer: D) -> Result<u64, D::Error>
 where
     D: Deserializer<'de>,
@@ -231,11 +225,10 @@ where
     chunked_hex::<D, 8>(deserializer).map(u64::from_be_bytes)
 }
 
-/// Deserialize "aabb ccdd ..." (four chars hex + one space; repeat) into byte
-/// arrays.
+/// Deserialize "aabb ccdd ..." (four chars hex + one space; repeat) into byte arrays.
 ///
-/// @note This is the syntax printed on Zigbee devices, for both MAC address and
-/// Install Code.
+/// @note This is the syntax printed on Zigbee devices, for both MAC address and Install Code.
+///
 fn chunked_hex<'de, D, const N: usize>(deserializer: D) -> Result<[u8; N], D::Error>
 where
     D: Deserializer<'de>,
@@ -248,6 +241,7 @@ where
         .into_iter()
         // key: the evaluated key for each chunk
         // chunk: the portion, where the 'key' stayed constant
+        //
         .map(|(is_white_space, chunk)| {
             let chunk: String = chunk.collect();
 

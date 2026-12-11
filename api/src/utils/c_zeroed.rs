@@ -1,6 +1,5 @@
 /**
- * Continue filling any C struct with zeroes. Implements what the C compiler
- * does, by default, for omitted fields.
+ * Continue filling any C struct with zeroes. Implements what the C compiler does, by default, for omitted fields.
  *
  * @usage
  *   ```rust

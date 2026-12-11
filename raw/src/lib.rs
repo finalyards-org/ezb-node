@@ -1,17 +1,16 @@
 #![no_std]
 //extern crate alloc;
 
-// Used for its ability to bring in the component(s), tools etc. UTTERLY
-// IMPORTANT!
+// Used for its ability to bring in the component(s), tools etc. UTTERLY IMPORTANT!
 use esp_idf_sys as _;
 
 #[path = "../bindings.rs"]
 mod bindings;
 
-// Note: Pay attention that we don't expose 'esp_zb_' functions (1.x
-// compatibility); only 'ezb_'.
+// Note: Pay attention that we don't expose 'esp_zb_' functions (1.x compatibility); only 'ezb_'.
 
 // ZCL Core; callback indications
+//
 pub use bindings::{
     ConfigReportRspVariableEntry,
     ConfigReportRspVariableIter,
@@ -96,6 +95,7 @@ pub use bindings::{
     esp_zigbee_radio_mode_t,
 };
 // Profiles - color dimmable light
+//
 pub use bindings::{
     ezb_addr_mode_e,
     ezb_addr_u,
@@ -178,6 +178,7 @@ pub use bindings::{
     ezb_zdo_signal_leave_params_t,
 };
 // Profile - color dimmer switch
+//
 pub use bindings::{
     ezb_err_e,
     ezb_zcl_level_move_to_level_cmd_payload_t,

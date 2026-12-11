@@ -27,8 +27,7 @@ use crate::{
 const TRANSITION_TIME: Duration = Duration::from_secs(1);
 
 /**
- * Access to a Zigbee node (of color-dimmable-light profile) that we've
- * bounded with.
+ * Access to a Zigbee node (of color-dimmable-light profile) that we've bounded with.
  */
 #[derive(Copy, Clone)]
 #[allow(non_camel_case_types)]
@@ -50,14 +49,14 @@ impl<const SRC_EP: u8> Accessor for AccessColorDimmableLight<SRC_EP> {
 }
 
 /// Additional methods for accessing a 'color-dimmable-light' end point.
+///
 impl<const SRC_EP: u8> AccessColorDimmableLight<SRC_EP> {
     /**
      * Send a request to set color x,y.
      *
-     * @note The request is sent immediately to the Zigbee task.
-     * Confirmation of receiving can be listened to, on the       Zigbee
-     * stream. We can consider making a system that both sends, and picks
-     * the response on the stream,       as an async function.
+     * @note The request is sent immediately to the Zigbee task. Confirmation of receiving can be listened to, on the
+     *       Zigbee stream. We can consider making a system that both sends, and picks the response on the stream,
+     *       as an async function.
      */
     pub fn set_color_xy(&self, color_x: u16, color_y: u16) {
         let req = ezb_zcl_color_control_move_to_color_cmd_s {
@@ -78,12 +77,11 @@ impl<const SRC_EP: u8> AccessColorDimmableLight<SRC_EP> {
             ezb_zcl_color_control_move_to_color_cmd_req(&req)
         }))
         .unwrap_or_else(|e| {
-            // Study how much we get these, and what's the right way to inform
-            // (or not) the application about it. tbd.
+            // Study how much we get these, and what's the right way to inform (or not) the application
+            // about it. tbd.
             //
-            // If needing to pass errors to the application, do an enum and only
-            // carry those values we've actually met, and whose
-            // circumstances are understood.
+            // If needing to pass errors to the application, do an enum and only carry those values we've
+            // actually met, and whose circumstances are understood.
             //
             log::error!("'esp_zigbee_lib' error (ignored): {}", e);
         });
@@ -92,9 +90,8 @@ impl<const SRC_EP: u8> AccessColorDimmableLight<SRC_EP> {
     /**
      * Send a request to set color level.
      *
-     * @note The request is sent immediately to the Zigbee task.
-     * Confirmation may come on the Zigbee stream.       (see suggestion
-     * at comment of 'set_color_xy')
+     * @note The request is sent immediately to the Zigbee task. Confirmation may come on the Zigbee stream.
+     *       (see suggestion at comment of 'set_color_xy')
      */
     pub fn set_level(&self, level: u8) {
         let req = ezb_zcl_level_move_to_level_with_on_off_cmd_t {
@@ -114,8 +111,8 @@ impl<const SRC_EP: u8> AccessColorDimmableLight<SRC_EP> {
             ezb_zcl_level_move_to_level_with_on_off_cmd_req(&req)
         }))
         .unwrap_or_else(|e| {
-            // Note: Study how much we get these, and what's the right way to
-            // inform (or not) the application      about it. #later
+            // Note: Study how much we get these, and what's the right way to inform (or not) the application
+            //      about it. #later
             //
             log::error!("'esp_zigbee_lib' error (ignored): {:?}", e);
         });

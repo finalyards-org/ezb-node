@@ -9,8 +9,9 @@ nightly := ""
 
 alias ba:= build-all
 alias bc:= build-coordinator
+alias bc-ra:= build-coordinator-ra
 alias br:= build-router
-alias brb:= build-router-bare
+alias br-b:= build-router-bare
 
 build: build-coordinator
 
@@ -23,13 +24,15 @@ build-all: \
 
 build-coordinator:
 	cargo {{nightly}} build --release -vv \
-		--jobs 1 \
 		--features coordinator,_dt_all
+
+build-coordinator-ra:
+	cargo {{nightly}} build --release -vv \
+		--features coordinator,_dt_all,_remote_all
 
 # Handling remotes is specific to the router.
 build-router:
 	cargo {{nightly}} build --release -vv \
-		--jobs 1 \
 		--features router,_dt_all,_remote_all
 
 # A router may be without any endpoints (pure network extender). Coordinators need a device type

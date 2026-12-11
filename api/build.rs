@@ -11,11 +11,12 @@
 use std::env;
 
 fn main() {
-    // Detect when IDE is running us, and DO NOT ENGAGE with 'esp-idf-sys' if
-    // we're under IDE. i.e. keep this before 'embuild::...' - otherwise
-    // '.espressif' or '.embuild' start occuring      on the local disk.
+    // Detect when IDE is running us, and DO NOT ENGAGE with 'esp-idf-sys' if we're under IDE.
+    // i.e. keep this before 'embuild::...' - otherwise '.espressif' or '.embuild' start occuring
+    //      on the local disk.
     //
-    //  - Rust Rover: __CFBundleIdentifier=com.jetbrains.rustrover-EAP
+    //  - Rust Rover:
+    //      __CFBundleIdentifier=com.jetbrains.rustrover-EAP
     {
         if env::var("__CFBundleIdentifier").is_ok()
             || env::var("REMOTE_DEV_SERVER_IS_NATIVE_LAUNCHER").is_ok()
@@ -27,8 +28,8 @@ fn main() {
 
     // Exactly one node type should be enabled.
     //
-    // Note: Though 'config' would check this as well, it's good to be early.
-    // (or late: may be that      config check happens before us). Anyhow.
+    // Note: Though 'config' would check this as well, it's good to be early. (or late: may be that
+    //      config check happens before us). Anyhow.
     {
         let roles = 0;
         #[cfg(feature = "coordinator")]
@@ -38,7 +39,7 @@ fn main() {
         //#[cfg(feature = "end_device_UNTESTED")]
         //let roles = roles +1;
 
-        let role_features = ["coordinator", "router" /* , "end_device" */].join(", ");
+        let role_features = ["coordinator", "router" /*, "end_device"*/].join(", ");
 
         if roles != 1 {
             eprintln!("🛑 Please enable exactly one of: {}", role_features);

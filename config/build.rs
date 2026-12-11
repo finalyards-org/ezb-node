@@ -12,7 +12,7 @@ fn main() {
         //#[cfg(feature = "end_device_UNTESTED")]
         //let roles = roles +1;
 
-        let role_features = ["coordinator", "router" /* , "end_device" */].join(", ");
+        let role_features = ["coordinator", "router" /*, "end_device"*/].join(", ");
 
         // If 'gen':
         //  - multiple node types can be enabled (one needs to be)
@@ -29,8 +29,7 @@ fn main() {
         }
 
         // If using in an application:
-        //  - only one node type (coordinator, router, end device) is to be
-        //    enabled
+        //  - only one node type (coordinator, router, end device) is to be enabled
         //
         #[cfg(not(feature = "_gen"))]
         {

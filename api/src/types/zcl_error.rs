@@ -2,9 +2,8 @@ use ezb_node_raw::ezb_zcl_status_e;
 use strum;
 
 // Design:
-//  instead of using C-like enums (mapping to integers), doing this as separate
-// structs allows for additional  data to be added, if we so choose (the '.info'
-// field of the ZCL event, or whatever makes sense from the viewpoint
+//  instead of using C-like enums (mapping to integers), doing this as separate structs allows for additional
+//  data to be added, if we so choose (the '.info' field of the ZCL event, or whatever makes sense from the viewpoint
 //  of the application).
 
 /// @brief ZCL status codes.
@@ -39,8 +38,7 @@ pub enum ZclError {
     InvalidType,
     ///< Supplied values are inconsistent
     Inconsistent,
-    ///< The credentials presented by the device sending the command are not
-    /// sufficient to perform this action.
+    ///< The credentials presented by the device sending the command are not sufficient to perform this action.
     ActionDenied,
     ///< Timeout
     Timeout,
@@ -52,8 +50,7 @@ pub enum ZclError {
     WaitForData,
     ///< No OTA upgrade image available for the client
     NoImageAvailable,
-    ///< The client still requires more OTA upgrade image files to successfully
-    /// upgrade.
+    ///< The client still requires more OTA upgrade image files to successfully upgrade.
     RequireMoreImage,
     ///< The command has been received and is being processed.
     NotificationPending,
@@ -67,10 +64,9 @@ pub enum ZclError {
 
 impl ZclError {
     // Design note:
-    //  One benefit of the taken design is that we don't need to be concerned of
-    // unknown values.  Rust doesn't allow unknown values in
-    // 'ezb_zcl_status_e', and the compiler *will* check  that our match is
-    // exhaustive.
+    //  One benefit of the taken design is that we don't need to be concerned of unknown values.
+    //  Rust doesn't allow unknown values in 'ezb_zcl_status_e', and the compiler *will* check
+    //  that our match is exhaustive.
     //
     pub(crate) fn new(v: ezb_zcl_status_e) -> Option<Self> {
         #[allow(non_camel_case_types)]
@@ -105,15 +101,15 @@ impl ZclError {
         }
     }
 
-    // Reality is, the 'esp_zigbee_lib' message structures give us 'u8's, not
-    // enums.
+    // Reality is, the 'esp_zigbee_lib' message structures give us 'u8's, not enums.
     //
     pub(crate) fn parse(v: u8) -> Option<Option<Self>> {
         ezb_zcl_status_e::from_repr(v as u32).map(Self::new)
     }
 
-    /// Parsing when you don't want to panic, even for unexpected values. They
-    /// are passed as 'ZclError::_other(u8)'.
+    /// Parsing when you don't want to panic, even for unexpected values. They are passed as
+    /// 'ZclError::_other(u8)'.
+    ///
     pub(crate) fn parse_tolerant(v: u8) -> Option<Self> {
         Self::parse(v).unwrap_or_else(|| Some(Self::_Other(v)))
     }

@@ -11,17 +11,14 @@ use crate::IeeeAddr;
 // There are three possibilities:
 //
 //  - 0xFFFC: Broadcast to all routers
-//  - 0xFFFD: Broadcast to all non-sleepy devices (used in C
-//    'color_dimmer_switch' example)
+//  - 0xFFFD: Broadcast to all non-sleepy devices (used in C 'color_dimmer_switch' example)
 //  - 0xFFFF: Broadcast to all devices
 //
-// We currently fix this (for outgoing messages). Can be changed, if there is
-// need for application level control. For _incoming_ messages, the field can be
-// ignored. There does not seem to be a reason to trouble the application
+// We currently fix this (for outgoing messages). Can be changed, if there is need for application level control.
+// For _incoming_ messages, the field can be ignored. There does not seem to be a reason to trouble the application
 // level with this.
 //
-// Note! If implementing, consider doing it as a "const generic" because there
-// are only three options.
+// Note! If implementing, consider doing it as a "const generic" because there are only three options.
 //
 const BCAST_FIELD_OUTGOING: u16 = 0xfffd;
 
@@ -74,9 +71,8 @@ pub enum AddrMode {
 
     /**
      * MAC: Address field contains a short address (16 bit).
-     * NWK: 16-bit network address of a device or a 16-bit broadcast
-     * address. APS: 16-bit address for DstAddress and DstEndpoint
-     * present.
+     * NWK: 16-bit network address of a device or a 16-bit broadcast address.
+     * APS: 16-bit address for DstAddress and DstEndpoint present.
      */
     Short(u16), // this might be 'ezb_grpaddr_s'
 
@@ -90,8 +86,7 @@ pub enum AddrMode {
 
 impl AddrMode {
     /**
-     * @return None if some of the fields seem invalid/corrupt; Some for a
-     * valid conversion.
+     * @return None if some of the fields seem invalid/corrupt; Some for a valid conversion.
      */
     // Rust note: 'AsRef' so that the caller can use '&' - or not.
     pub(crate) fn parse<V: AsRef<ezb_address_s>>(v: V) -> Option<Self> {
@@ -102,8 +97,7 @@ impl AddrMode {
             ezb_addr_mode_e::EZB_ADDR_MODE_GROUP => {
                 let ezb_grpaddr_s {
                     group,
-                    bcast: _bcast, /* incoming message; not passed on (expecting
-                                    * 0xFFFC|0xFFFD|0xFFFF) */
+                    bcast: _bcast, // incoming message; not passed on (expecting 0xFFFC|0xFFFD|0xFFFF)
                 } = unsafe { u.group_addr };
 
                 match _bcast {

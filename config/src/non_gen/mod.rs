@@ -13,10 +13,10 @@ pub(crate) trait InvariantCheck {
         unreachable!()
     };
 
-    /// A documentary (not necessarily enforced) way to declare invariants. The
-    /// 'gen' part should provide output that _always_ passes such checks.
+    /// A documentary (not necessarily enforced) way to declare invariants. The 'gen' part should
+    /// provide output that _always_ passes such checks.
     ///
-    /// Note: If an invariant is declared for a struct, it must *cover all*
-    /// potentially invalid     conditions.
+    /// Note: If an invariant is declared for a struct, it must *cover all* potentially invalid
+    ///     conditions.
     fn assert_invariants(&self);
 }

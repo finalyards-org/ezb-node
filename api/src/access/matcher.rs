@@ -33,9 +33,8 @@ impl<A: Accessor> Matcher<A> {
     /**
      * Start matching.
      *
-     * Passes matches over as a profile specific accessor type, through
-     * which the application can access the remote node, in a typed
-     * fashion!!
+     * Passes matches over as a profile specific accessor type, through which the application can
+     * access the remote node, in a typed fashion!!
      *
      * @note Accessors live longer than the matching.
      */
@@ -46,29 +45,27 @@ impl<A: Accessor> Matcher<A> {
 }
 
 /// Base for all accessors.
+///
 pub trait Accessor {
     const SRC_EP: u8;
 
-    /// The input clusters that the remote counter-part must provide, for a bind
-    /// to occur.
+    /// The input clusters that the remote counter-part must provide, for a bind to occur.
     const IN_CLUSTERS: &[ezb_zcl_cluster_id_e];
 
-    /// The output clusters that the remote counter-part must provide, for a
-    /// bind to occur.
+    /// The output clusters that the remote counter-part must provide, for a bind to occur.
     const OUT_CLUSTERS: &[ezb_zcl_cluster_id_e];
 
     /// Creation of accessors happens via this function.
     fn new() -> Self;
 
-    /// Bind to the remote. Calling this means the application wants to start
-    /// using the remote end point.
+    /// Bind to the remote. Calling this means the application wants to start using the remote end point.
+    ///
     #[cfg(false)] // #later
     async fn bind() {
         todo!()
     }
 
-    /// Ability for the specific accessor to reach 'esp_zigbee_lib' C API's,
-    /// locked.
+    /// Ability for the specific accessor to reach 'esp_zigbee_lib' C API's, locked.
     // tbd. move to a utility function ('pub(crate)')
     fn guarded<F, T>(f: F) -> T
     where

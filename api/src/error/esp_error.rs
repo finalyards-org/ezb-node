@@ -3,16 +3,16 @@ use core::{
     num::NonZeroI32,
 };
 
-/// @background There is an 'esp_idf_sys::EspError'. This serves the same
-/// purpose, but:
-///     - allows '::wrap' for more ergonomic creation (the author thinks
-///       'from()' is best resrved only for 'impl From<...>')
+/// @background There is an 'esp_idf_sys::EspError'. This serves the same purpose, but:
+///     - allows '::wrap' for more ergonomic creation
+///         (the author thinks 'from()' is best resrved only for 'impl From<...>')
 ///     - allows joining with 'EzbError'
+///
 #[derive(Debug)]
 pub struct EspError(NonZeroI32);
 
 impl EspError {
-    pub(crate) fn wrap(v: i32 /* esp_err_t */) -> Result<(), Self> {
+    pub(crate) fn wrap(v: i32 /*esp_err_t*/) -> Result<(), Self> {
         match NonZeroI32::new(v) {
             None => Ok(()),
             Some(x) => Err(Self(x)),

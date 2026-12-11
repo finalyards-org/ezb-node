@@ -1,6 +1,7 @@
 /*
  * Based on:
- *   - "Color dimmer switch" example of 'esp-zigbee-sdk' v.2.0 -> https://github.com/espressif/esp-zigbee-sdk/tree/main/examples/home_automation_devices/color_dimmer_switch
+ *   - "Color dimmer switch" example of 'esp-zigbee-sdk' v.2.0
+ *       -> https://github.com/espressif/esp-zigbee-sdk/tree/main/examples/home_automation_devices/color_dimmer_switch
  */
 use embassy_executor::Spawner;
 use esp_idf_hal::{
@@ -26,9 +27,8 @@ use button_task::button_task;
 /**
  * The entry point.
  *
- * The main thread runs the application. Part/most of it happens within the
- * '[...]Router' methods, which are called within the application (main)
- * thread.
+ * The main thread runs the application. Part/most of it happens within the '[...]Router' methods,
+ * which are called within the application (main) thread.
  */
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {

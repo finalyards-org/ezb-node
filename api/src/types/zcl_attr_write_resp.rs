@@ -20,12 +20,10 @@ impl ZclAttrWriteResp {
     /**
      * Parse a list of successful or failed variable (write) responses.
      *
-     * @return None if there is a problem (bad data, or internal problems
-     * logged); Some if conversion took place.
+     * @return None if there is a problem (bad data, or internal problems logged); Some if conversion took place.
      */
-    // note: Raw level has provided a unified iterator for us, but it has not
-    // touched the contents.      It's up to us to turn the 'u8'/'u16's into
-    // more application friendly types.
+    // note: Raw level has provided a unified iterator for us, but it has not touched the contents.
+    //      It's up to us to turn the 'u8'/'u16's into more application friendly types.
     //
     //pub enum WriteRspVariableEntry {
     //     Success,    // no other info if it's a success
@@ -43,8 +41,7 @@ impl ZclAttrWriteResp {
     }
 
     /**
-     * Parse a single success/failure entry, from its 'raw' representation
-     * (plain numbers, may carry bad data).
+     * Parse a single success/failure entry, from its 'raw' representation (plain numbers, may carry bad data).
      */
     fn parse_one(entry: &WriteRspVariableEntry) -> Option<Self> {
         let o = match *entry {

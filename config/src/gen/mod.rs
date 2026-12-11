@@ -31,8 +31,7 @@ use error::ConfigError::{
 };
 
 /**
- * Convert TOML input string to Rust module that can provide an
- * 'esp_zb::Config' instance.
+ * Convert TOML input string to Rust module that can provide an 'esp_zb::Config' instance.
  */
 pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
     let c: RootConfig = toml::from_str(toml)?; // may return a 'ParseError'
@@ -88,19 +87,16 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
     let mut is_coordinator = false;
 
     // Feature notes:
-    //      - The 'build.rs' side (feature = "_gen") DOES NOT use
-    //        coordinator/router/end_device features.
-    //      - by parsing all possible node types, we may allow the user to get
-    //        better error messages
-    //      - We also don't create '#[cfg]' barriers in the generated output (we
-    //        could!), avoiding complexity. Just expect the user to bring in
-    //        enough features.
+    //      - The 'build.rs' side (feature = "_gen") DOES NOT use coordinator/router/end_device features.
+    //      - by parsing all possible node types, we may allow the user to get better error messages
+    //      - We also don't create '#[cfg]' barriers in the generated output (we could!), avoiding complexity.
+    //        Just expect the user to bring in enough features.
     //
     let q_node = {
         match c.node {
             #[cfg(feature = "coordinator")]
             NodeSection::Coordinator {
-                /* r allow_open_pairing, */ max_children,
+                /*r allow_open_pairing,*/ max_children,
                 pre_configured_devices,
             } => {
                 ROLE = "Coordinator";
@@ -115,8 +111,7 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
                             _name,
                         } = o;
 
-                        // Keep the generated code human-friendly: show the
-                        // strings, as they were on the
+                        // Keep the generated code human-friendly: show the strings, as they were on the
                         // Zigbee device packaging, as a doc comment.
                         fn printed(bytes: &[u8]) -> String {
                             bytes
@@ -142,8 +137,7 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
                             syn::LitInt::new(&format!("0x{b:02X}"), proc_macro2::Span::call_site())
                         });
 
-                        // quote! note: When we want to include a comment with
-                        // dynamic contents, '///'
+                        // quote! note: When we want to include a comment with dynamic contents, '///'
                         //      will not cut it. Use of '#[doc = ...]' does.
                         //
                         Ok(quote! {
@@ -206,9 +200,8 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
     //--- endpoint.{id}
     //--- endpoint.defaults
     // {
-    //    let ep_10 = Endpoint{ common_fields = CommonFields{ ... }, device_type
-    // = DeviceType::HAColorDimmableLight), additional_server_clusters =
-    // Vector::new() };    BTreeMap::from([(10, ep_10)])
+    //    let ep_10 = Endpoint{ common_fields = CommonFields{ ... }, device_type = DeviceType::HAColorDimmableLight), additional_server_clusters = Vector::new() };
+    //    BTreeMap::from([(10, ep_10)])
     // }
     let q_endpoints = {
         let mut q_lets = quote! {};
@@ -241,8 +234,7 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
                 let ident = format_ident!("ep_{}", k);
 
                 let q_common_fields = {
-                    // Note: Endpoints could override the common fields, but we
-                    // haven't implemented (/needed) that.
+                    // Note: Endpoints could override the common fields, but we haven't implemented (/needed) that.
                     //
                     let q_manufacturer_name = manufacturer_name_def
                         .map(|s| quote! { Some(#s) })
@@ -294,13 +286,12 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
 
                 let q_additional_client_clusters = { q_clusters(v.additional_client_clusters) };
 
-                // Inject the 'discover_server_clusters: ...' for router and end
-                // device, not for coordinator.
+                // Inject the 'discover_server_clusters: ...' for router and end device, not for
+                // coordinator.
                 //
                 let q_discover_server_clusters_field: TokenStream = {
                     if cfg!(feature = "coordinator") && is_coordinator {
-                        // If the TOML does have the field, we only realise it
-                        // here.
+                        // If the TOML does have the field, we only realise it here.
                         if !v.discover_server_clusters.is_none() {
                             Err(format!(
                                 "Coordinator should not carry '.discover_server_clusters'."
@@ -336,12 +327,10 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
 
     // All together now!
     //
-    // Note: Can use 'std::' since any ESP-IDF + Embassy application will need
-    // it.
+    // Note: Can use 'std::' since any ESP-IDF + Embassy application will need it.
     //
     // 'quote' notes:
-    //      - Regular comments '//' get eaten out, but '///', '//!' (doc
-    //        comments) remain.
+    //      - Regular comments '//' get eaten out, but '///', '//!' (doc comments) remain.
     //
     let q_all = quote!(
         //! Generated code.
@@ -378,15 +367,14 @@ pub fn convert_toml(toml: &str) -> Result<String, ConfigError> {
 }
 
 /**
- * Check a Rust expression for syntactical correctness, and format it
- * similar to 'rustfmt'.
+ * Check a Rust expression for syntactical correctness, and format it similar to 'rustfmt'.
  */
 fn final_(q_all: TokenStream) -> Result<String, ConfigError> {
     // If there's something wrong with the 'quote!' macros,
     //let syntax_tree: syn::File = syn::parse2(q_all)?;
 
-    // If the generated tokens are not compliant Rust, help by showing the
-    // tokens. THIS IS ENOUGH: there's no reason for a fancier mechanism.
+    // If the generated tokens are not compliant Rust, help by showing the tokens. THIS IS ENOUGH:
+    // there's no reason for a fancier mechanism.
     //
     let syntax_tree: syn::File = syn::parse2(q_all.clone()).map_err(|e| {
         format!(
@@ -402,8 +390,8 @@ fn final_(q_all: TokenStream) -> Result<String, ConfigError> {
 
 /// Turn 'Option' into a 'TokenStream', _keeping_ the Option abstraction.
 ///
-/// @note Mere 'quote!(opt)' creates nothing on 'None' and the contents on
-/// 'Some'.
+/// @note Mere 'quote!(opt)' creates nothing on 'None' and the contents on 'Some'.
+///
 fn q_opt<T: quote::ToTokens>(opt: Option<T>) -> TokenStream {
     match opt {
         None => quote! { None },

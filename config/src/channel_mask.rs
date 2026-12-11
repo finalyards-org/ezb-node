@@ -12,8 +12,7 @@ impl ChannelMask {
     // Special cases (for secondary scan)
     pub const ALL: Self = ChannelMask(0x07FFF800_u32); // channels 11..=26 enabled
     pub const PREFERRED: Self = ChannelMask(1 << 11 | 1 << 15 | 1 << 20 | 1 << 25);
-    // note: generating from an array would not be 'const fn', because of the
-    // for loop
+    // note: generating from an array would not be 'const fn', because of the for loop
 
     // Generated snippets use this (from application crate; possibly as 'const')
     pub const fn new(v: u32) -> Self {

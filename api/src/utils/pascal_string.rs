@@ -1,11 +1,9 @@
 use std::vec::Vec;
 
-// tbd. Consider moving 'PascalString' to 'config' cradle. All Zigbee strings
-// are this way, it's not an 'esp_zigbee_lib'      specific implementation
-// detail.  (renders the '.into_leaked' method unnecessary)
+// tbd. Consider moving 'PascalString' to 'config' cradle. All Zigbee strings are this way, it's not an 'esp_zigbee_lib'
+//      specific implementation detail.  (renders the '.into_leaked' method unnecessary)
 /**
- * Handling strings (e.g. Zigbee manufacturer info) where the initial byte
- * provides the length.
+ * Handling strings (e.g. Zigbee manufacturer info) where the initial byte provides the length.
  */
 #[derive(Debug, Clone)]
 pub struct PascalString(Vec<u8>);

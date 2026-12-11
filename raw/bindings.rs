@@ -5,22 +5,22 @@ use core::mem::MaybeUninit;
 //warning: unnecessary transmute
 //     --> raw/src/../tmp/bindings_0.rs:2006:48
 //      |
-// 2006 |             let router_capacity: u8 = unsafe {
-// ::core::mem::transmute(router_capacity) };      |
-// ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^      |
+// 2006 |             let router_capacity: u8 = unsafe { ::core::mem::transmute(router_capacity) };
+//      |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+//      |
 // help: replace this with
 //      |
-// 2006 -             let router_capacity: u8 = unsafe {
-// ::core::mem::transmute(router_capacity) }; 2006 +             let
-// router_capacity: u8 = unsafe { u8::from(router_capacity) };  <<
+// 2006 -             let router_capacity: u8 = unsafe { ::core::mem::transmute(router_capacity) };
+// 2006 +             let router_capacity: u8 = unsafe { u8::from(router_capacity) };
+//  <<
 //
 #[allow(unnecessary_transmutes)]
 #[allow(non_camel_case_types)]
 #[allow(unused)]
 // Disable warnings of unused entries, and imports in 'tmp/bindings_0.rs'.
 #[allow(unsafe_op_in_unsafe_fn)]
-// 'bindgen' (0.72.1) generates code that has 'unsafe fn' but not using 'unsafe
-// within the body; this seems to be a problem.  <<
+// 'bindgen' (0.72.1) generates code that has 'unsafe fn' but not using 'unsafe within the body; this seems to be a problem.
+//  <<
 //      #[inline]
 //      pub unsafe fn as_slice(&self, len: usize) -> &[T] {
 //          // <-- no 'unsafe {' here
@@ -34,8 +34,7 @@ mod a {
 pub use a::*;
 //
 // Note: This only exposes the C bindings to 'lib.rs', not dependent crates.
-//      Some values, e.g. 'EZB_ZCL_CLUSTER_{SERVER|CLIENT}' are not going to be further
-// exposed.
+//      Some values, e.g. 'EZB_ZCL_CLUSTER_{SERVER|CLIENT}' are not going to be further exposed.
 #[allow(unused_imports)]
 use log::warn;
 
@@ -50,8 +49,7 @@ use crate::ezb_nwk_device_type_t::{
 unsafe impl Send for esp_zigbee_config_s {}
 unsafe impl Sync for esp_zigbee_config_s {}
 
-// Larger constructs are grouped together, but they are still within this
-// module.
+// Larger constructs are grouped together, but they are still within this module.
 include!("bindings_iter_read.rs");
 include!("bindings_iter_write.rs");
 include!("bindings_iter_cmd_report_attr.rs");
@@ -64,10 +62,8 @@ impl Default for ezb_zha_color_dimmable_light_config_t {
     fn default() -> Self {
         // See 'wrap.h' for details.
         //
-        // ATTEMPT 1: "undefined reference to
-        // `EZB_ZHA_COLOR_DIMMABLE_LIGHT_CONFIG'" in linkage (i.e. either
-        //      the 'const' does not generate any C object, or 'bindgen' is
-        // wrongly configured to take one along).
+        // ATTEMPT 1: "undefined reference to `EZB_ZHA_COLOR_DIMMABLE_LIGHT_CONFIG'" in linkage (i.e. either
+        //      the 'const' does not generate any C object, or 'bindgen' is wrongly configured to take one along).
         #[cfg(false)]
         unsafe {
             EZB_ZHA_COLOR_DIMMABLE_LIGHT_CONFIG
@@ -75,8 +71,7 @@ impl Default for ezb_zha_color_dimmable_light_config_t {
 
         // ATTEMPT 2: Did not generate output in 'tmp/bindings_0.rs'
 
-        // ATTEMPT 3: "undefined reference to
-        // `wrap_EZB_ZHA_COLOR_DIMMABLE_LIGHT_CONFIG'"
+        // ATTEMPT 3: "undefined reference to `wrap_EZB_ZHA_COLOR_DIMMABLE_LIGHT_CONFIG'"
         unsafe { wrap_EZB_ZHA_COLOR_DIMMABLE_LIGHT_CONFIG() }
 
         // ATTEMPT 4:
@@ -85,8 +80,7 @@ impl Default for ezb_zha_color_dimmable_light_config_t {
     }
 }
 
-// Note: This actually is for 'ezb_zha_common_device_config_t' (also aliased by
-// others).
+// Note: This actually is for 'ezb_zha_common_device_config_t' (also aliased by others).
 //
 impl Default for ezb_zha_color_dimmer_switch_config_t {
     fn default() -> Self {
@@ -95,8 +89,8 @@ impl Default for ezb_zha_color_dimmer_switch_config_t {
 }
 
 /*
- * Instead of exposing the union bindgen-generated names, it's better to
- * provide generators for the variants.
+ * Instead of exposing the union bindgen-generated names, it's better to provide generators for the
+ * variants.
  */
 impl esp_zigbee_device_config_t {
     fn for_zczr(
@@ -158,8 +152,7 @@ impl esp_zigbee_platform_config_t {
 }
 
 // About the 'esp_zigbee_lib' (2.0) API design:
-//  - for 'rust' (used e.g. for IEEE addresses), could it not be passed
-//    by-value, also in the C API?
+//  - for 'rust' (used e.g. for IEEE addresses), could it not be passed by-value, also in the C API?
 //  - the use of 'union' is low friction within C, but burdensome for Rust.
 //
 // For these reasons, we overwrite certain C side functions:
@@ -176,6 +169,7 @@ pub unsafe fn ezb_nwk_get_extended_panid() -> u64 {
 }
 
 /// Get the IEEE (extended) address of the device.
+///
 pub unsafe fn ezb_nwk_get_extended_address() -> u64 {
     let mut buf: ezb_extaddr_t = unsafe { empty() };
     unsafe { a::ezb_nwk_get_extended_address(&mut buf) };
@@ -183,20 +177,19 @@ pub unsafe fn ezb_nwk_get_extended_address() -> u64 {
 }
 
 /// @brief Obtains the type of the application signal
-// Wrapped so that API layer gets a Rust enum, straight up (without it needing
-// to use 'strum').
+///
+// Wrapped so that API layer gets a Rust enum, straight up (without it needing to use 'strum').
 pub unsafe fn ezb_app_signal_get_type(signal: *const ezb_app_signal_t) -> ezb_app_signal_type_e {
     let v = unsafe { a::ezb_app_signal_get_type(signal) };
     ezb_app_signal_type_e::from_repr(v as u32)
         .unwrap_or_else(|| panic!("No such 'ezb_app_signal_type_e': {v}"))
 }
 
-// 'ezb_eui64_s' is a rather unremarkable union, in the C API. It does, however,
-// cause headache in Rust conversion. Here are helper methods!
+// 'ezb_eui64_s' is a rather unremarkable union, in the C API. It does, however, cause headache
+// in Rust conversion. Here are helper methods!
 //
-// The issues are twofold: that it's a union, and that it's "packed". Packed
-// means that it would be unsafe (as in, potentially invoking Undefined
-// Behaviour) to simply read the '._u64' field of the union. We counteract
+// The issues are twofold: that it's a union, and that it's "packed". Packed means that it would be unsafe
+// (as in, potentially invoking Undefined Behaviour) to simply read the '._u64' field of the union. We counteract
 // this here, in the 'raw' layer, to avoid such concerns in the API.
 //
 #[cfg(false)] //not needed
@@ -213,8 +206,7 @@ impl From<&[u8; 8]> for ezb_eui64_s {
     }
 }
 
-// 'ezb_eui64_s' has aliases: 'ezb_panid_t' and 'ezb_extaddr_t'. These apply on
-// those as well.
+// 'ezb_eui64_s' has aliases: 'ezb_panid_t' and 'ezb_extaddr_t'. These apply on those as well.
 impl Into<u64> for ezb_eui64_s {
     fn into(self) -> u64 {
         // Safe way to read a potentially unaligned 'u64'
@@ -260,8 +252,7 @@ pub unsafe fn ezb_af_endpoint_get_cluster_desc(
         a::ezb_af_endpoint_get_cluster_desc(
             ep_desc,
             cluster_id as u16,
-            role as u8, /* tbd. the role could be an enum, but we cannot mask out
-                         * 'a::EZB_ZCL_CLUSTER_{SERVER|CLIENT}' easily, can we? */
+            role as u8, // tbd. the role could be an enum, but we cannot mask out 'a::EZB_ZCL_CLUSTER_{SERVER|CLIENT}' easily, can we?
         )
     }
 }
@@ -269,8 +260,8 @@ pub unsafe fn ezb_af_endpoint_get_cluster_desc(
 // Cover the raw function, 'ezb_zcl_basic_server_attr_t' for the enum.
 /// @brief Add an attribute to a basic cluster descriptor.
 ///
-/// @param cluster_desc Pointer to the basic cluster descriptor, see
-/// ezb_zcl_cluster_desc_t. @param attr_id      Attribute identifier.
+/// @param cluster_desc Pointer to the basic cluster descriptor, see ezb_zcl_cluster_desc_t.
+/// @param attr_id      Attribute identifier.
 /// @param value        Pointer to the attribute value.
 /// @return Error code.
 pub unsafe fn ezb_zcl_basic_cluster_desc_add_attr(
@@ -293,8 +284,7 @@ pub unsafe fn ezb_bdb_start_top_level_commissioning(mode_mask: ezb_bdb_comm_mode
 }
 
 //---
-// Provide '::parse()' instead of strum's '::from_repr' to the API level; more
-// consistent.
+// Provide '::parse()' instead of strum's '::from_repr' to the API level; more consistent.
 //
 impl ezb_addr_mode_e {
     pub fn parse(v: ezb_addr_mode_t) -> Option<Self> {
@@ -307,9 +297,8 @@ impl ezb_app_signal_type_e {
     }
 }
 impl ezb_err_e {
-    //r pub fn parse(v: core::ffi::c_int) -> Option<Self> { Self::from_repr(v
-    // as u16) }
-    pub fn parse(v: ezb_err_t /* core::ffi::c_int */) -> Option<Self> {
+    //r pub fn parse(v: core::ffi::c_int) -> Option<Self> { Self::from_repr(v as u16) }
+    pub fn parse(v: ezb_err_t /*core::ffi::c_int*/) -> Option<Self> {
         Self::from_repr(v as u16)
     }
 }
@@ -352,13 +341,13 @@ impl ezb_zdp_status_e {
 #[repr(u16)]
 #[allow(non_camel_case_types)]
 pub enum ezb_af_profile_id_e {
-    HA_PROFILE_ID = a::ezb_af_profile_id_e::EZB_AF_HA_PROFILE_ID as u16, /* 0x104
-                                                                          * None of: SmartEnergy, Touchlink, GreenPower */
+    HA_PROFILE_ID = a::ezb_af_profile_id_e::EZB_AF_HA_PROFILE_ID as u16, // 0x104
+                                                                         // None of: SmartEnergy, Touchlink, GreenPower
 }
 
 //---
-// 'ezb_addr_mode_e' (enum) is only used in 'ezb_addr_t' which combines the enum
-// and value (as a union), much like Rust enums do.
+// 'ezb_addr_mode_e' (enum) is only used in 'ezb_addr_t' which combines the enum and value (as a union),
+// much like Rust enums do.
 //
 // Abstract these to just 'ezb_addr_t', as an enum + value.
 //
@@ -449,8 +438,7 @@ pub enum ezb_zha_device_id_e {
 // 'esp_zigbee_lib' (2.0.4) calls these "role mask" in function parameters, but they are #defined
 // as unrelated constants. Also, they need to be used as 'u8', to fit the function calls.
 //
-// Feedback: They could be defined as 'enum ezb_zcl_role_e', like some other masks are.
-// #esp_zigbee_sdk
+// Feedback: They could be defined as 'enum ezb_zcl_role_e', like some other masks are. #esp_zigbee_sdk
 #[repr(u8)]
 #[allow(non_camel_case_types)]
 pub enum ezb_zcl_role_e {
@@ -458,8 +446,7 @@ pub enum ezb_zcl_role_e {
     CLUSTER_CLIENT = a::EZB_ZCL_CLUSTER_CLIENT as u8, // 0x2
 }
 
-// We might want to wrap each C-side function using these, instead of '.as_u8()'
-// or 'as u8'
+// We might want to wrap each C-side function using these, instead of '.as_u8()' or 'as u8'
 #[cfg(false)]
 impl ezb_zcl_role_e {
     pub fn as_u8(self) -> u8 {
@@ -477,14 +464,12 @@ impl ezb_zcl_cluster_id_e {
 
 /// @brief Get a cluster descriptor from an endpoint descriptor.
 ///
-/// @param[in] ep_desc    The endpoint descriptor to get the cluster descriptor
-/// from. @param[in] cluster_id The identifier of the cluster to get the cluster
-/// descriptor for. @param[in] role       The role of the cluster to get the
-/// cluster descriptor for. @return The pointer to the cluster descriptor. See
-/// @ref ezb_zcl_cluster_desc_t, or EZB_INVALID_ZCL_CLUSTER_DESC if not found.
+/// @param[in] ep_desc    The endpoint descriptor to get the cluster descriptor from.
+/// @param[in] cluster_id The identifier of the cluster to get the cluster descriptor for.
+/// @param[in] role       The role of the cluster to get the cluster descriptor for.
+/// @return The pointer to the cluster descriptor. See @ref ezb_zcl_cluster_desc_t, or EZB_INVALID_ZCL_CLUSTER_DESC if not found.
 //
-// The function _may_ return 'NULL' (i.e. 'EZB_INVALID_ZCL_CLUSTER_DESC');
-// caller _must_ check against it.
+// The function _may_ return 'NULL' (i.e. 'EZB_INVALID_ZCL_CLUSTER_DESC'); caller _must_ check against it.
 pub unsafe fn ezb_af_endpoint_get_cluster_desc(
     ep_desc: ezb_af_ep_desc_t,
     cluster_id: ezb_zcl_cluster_id_e,
@@ -493,11 +478,11 @@ pub unsafe fn ezb_af_endpoint_get_cluster_desc(
     unsafe { a::ezb_af_endpoint_get_cluster_desc(ep_desc, cluster_id as u16, role as u8) }
 }
 
-/// Convert C level union (of a packed set of bytes, in Little Endian
-/// orientation) to a native, aligned 'u64'.
+/// Convert C level union (of a packed set of bytes, in Little Endian orientation) to a native,
+/// aligned 'u64'.
 ///
-/// @note The type is aliased as both 'ezb_panid_t' and 'ezb_extaddr_t'. The
-/// conversion covers both.
+/// @note The type is aliased as both 'ezb_panid_t' and 'ezb_extaddr_t'. The conversion covers both.
+///
 #[cfg(false)] // handled above, slightly different
 impl Into<u64> for ezb_eui64_s {
     fn into(self) -> u64 {
@@ -534,21 +519,16 @@ impl ezb_zcl_config_report_record_s {
     /// Create @ezb_zcl_config_report_record_s for SEND (client fields).
     ///
     /// @param attr_type Type of the attribute. ('ezb_zcl_attr_type_t')
-    /// @param min_interval Minimum reporting interval in seconds
-    /// (0x0001-0xFFFE). Use 0 for immediate reporting. @param max_interval
-    /// Maximum reporting interval in seconds (0x0001-0xFFFE). Use 0xFFFF to
-    /// disable periodic reporting. @param reportable_change Minimum change
-    /// to attribute value that triggers a report.         Required for
-    /// analog attributes. Must match attr_type size.
+    /// @param min_interval Minimum reporting interval in seconds (0x0001-0xFFFE). Use 0 for immediate reporting.
+    /// @param max_interval Maximum reporting interval in seconds (0x0001-0xFFFE). Use 0xFFFF to disable periodic reporting.
+    /// @param reportable_change Minimum change to attribute value that triggers a report.
+    ///         Required for analog attributes. Must match attr_type size.
     //
-    // note: For now, attributes are just flattened after 'attr_id'. We could
-    // bundle them (as Rust types), but it easily becomes      a matter of
-    // abstracting too much. AS LONG AS THIS REMAINS within 'raw' and 'api', we
-    // can have abstractions.      Just make sure that raw abstractions do
-    // not leak to applications!
+    // note: For now, attributes are just flattened after 'attr_id'. We could bundle them (as Rust types), but it easily becomes
+    //      a matter of abstracting too much. AS LONG AS THIS REMAINS within 'raw' and 'api', we can have abstractions.
+    //      Just make sure that raw abstractions do not leak to applications!
     //
-    //      For now, let's just focus on keeping 'bindgen' out of the names that
-    // 'api' sees.
+    //      For now, let's just focus on keeping 'bindgen' out of the names that 'api' sees.
     //
     pub fn new_send(
         attr_id: u16,
@@ -572,11 +552,11 @@ impl ezb_zcl_config_report_record_s {
     }
 }
 
-/// List of known 'esp_zigbee_lib' error codes (carried as: 'ezb_err_t' == C
-/// 'int')
+/// List of known 'esp_zigbee_lib' error codes (carried as: 'ezb_err_t' == C 'int')
 ///
-/// The values are available in the bindgen output. We just group them logically
-/// together, into a type.
+/// The values are available in the bindgen output. We just group them logically together,
+/// into a type.
+///
 #[repr(u16)]
 #[allow(non_camel_case_types)]
 #[derive(strum::Display, strum::FromRepr)]

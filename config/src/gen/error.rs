@@ -34,8 +34,7 @@ impl fmt::Display for ConfigError {
     }
 }
 
-// Allows diving to the core error. Good manners (also, required by e.g.
-// 'anyhow')
+// Allows diving to the core error. Good manners (also, required by e.g. 'anyhow')
 impl std::error::Error for ConfigError {
     fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
         match self {

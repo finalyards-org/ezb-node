@@ -5,11 +5,10 @@
 //  - line number should be shown
 //  - proper message should be shown
 //
-// The default 'panic_abort' handler does 2/3, but keeps reset-looping. To
-// prevent that, we attach a hook of our own.
+// The default 'panic_abort' handler does 2/3, but keeps reset-looping. To prevent that, we
+// attach a hook of our own.
 //
-// Note: Based on docs, this should work both on "abort" and "unwind" panic
-// policies.
+// Note: Based on docs, this should work both on "abort" and "unwind" panic policies.
 //
 use std::panic::PanicHookInfo;
 
@@ -20,8 +19,7 @@ pub fn set_panic_hook() {
 }
 
 fn panic_hook(info: &PanicHookInfo<'_>) -> () /* !*/ {
-    // ROM 'print' is slightly safer to use than 'log::error!'; both should
-    // work.
+    // ROM 'print' is slightly safer to use than 'log::error!'; both should work.
     {
         let mut buf = [0u8; 512];
         let mut w = BufWriter {
@@ -34,8 +32,8 @@ fn panic_hook(info: &PanicHookInfo<'_>) -> () /* !*/ {
         unsafe {
             sys::esp_rom_printf(w.buf.as_ptr() as *const _);
         }
-        // ESP-IDF function that prints mere memory addresses; espflash should
-        // convert those to 'file:line:column' references.
+        // ESP-IDF function that prints mere memory addresses; espflash should convert those to
+        // 'file:line:column' references.
         unsafe {
             sys::esp_backtrace_print(100);
         }
