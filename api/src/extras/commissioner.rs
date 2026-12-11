@@ -128,9 +128,8 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &mut C, sig: AppSig
         BdbSignalDeviceReboot(BdbStatus::Success) => {
             log::info!("Device started up: already commissioned");
 
-            // Open for pairing for a moment, to collect devices that used to be
-            // in the network.  ^-- @claude: Is that a correct
-            // description?
+            // Network steering opens the network for *new* devices to join. Devices that were
+            // already in the network don't need this: they keep their keys and simply continue.
             //
             this.start_top_level_commissioning(BdbMode::NetworkSteering)
                 .unwrap_or_else(|e| {
@@ -163,16 +162,16 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &mut C, sig: AppSig
         BdbSignalSteering(BdbStatus::Success) => {
             log::info!("Network steering completed.");
 
-            const OPEN_FOR_SECS: u8 = 3 * 60;
+            const OPEN_FOR: JoinWindowSecs = JoinWindowSecs::BDB_DEFAULT;
 
             // For the sensor to join, the coordinator must send "Permit Join" to the network.
             //
-            let () = this.open_network(JoinWindowSecs::from_secs(OPEN_FOR_SECS));
+            let () = this.open_network(OPEN_FOR);
 
-            log::info!("Network is now open for pairing for {} minute(s).", OPEN_FOR_SECS / 60);
+            log::info!("Network is now open for pairing for {} seconds.", OPEN_FOR.0);
         }
         BdbSignalSteering(st) => {
-            log::info!("Failed the network steering: st = {}", st);
+            log::warn!("Failed the network steering: st = {}", st);
 
             enter_commission_mode_after(_1S, BdbMode::NetworkSteering).await;
         }
@@ -190,14 +189,14 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &mut C, sig: AppSig
             );
         }
 
-        // Authorization = the joining device has completed the Trust Center Link Key exchange
-        // (Zigbee 3.0).
+        // Authorization = the joining device has completed the Trust Center Link Key exchange (Zigbee 3.0).
         //
-        // This can be a trigger for the application level to do some initialization on the remote
-        // device, e.g. providing _out_ address to an IAS CIE device. See 'demo/2'.
+        // This can be a trigger for the application level to do some initialization on the remote device,
+        // e.g. providing _out_ address to an IAS CIE device. See 'demo/2'.
         //
-        // Note: A rejoining (already authorized) device may not cause this signal. That's fine: it
-        // keeps      the CIE address and enrollment from the earlier join.
+        // Note: A rejoining (already authorized) device may not cause this signal. That's fine: it keeps
+        //      the CIE address and enrollment from the earlier join.
+        //
         ZdoSignalDeviceAuthorized {
             short_addr,
             device_addr,
@@ -285,7 +284,7 @@ impl JoinWindowSecs {
     /// Maximum allowed single window in Zigbee 3.0 (`254` / `0xFE` seconds).
     pub const MAX: Self = Self(0xFE);
 
-    /// Creates a new `PermitDuration` from seconds (`0..=254`).
+    /// Creates a new `JoinWindowSecs` from seconds (`0..=254`).
     ///
     /// # Panics
     /// Panics if `secs == 0xFF` (255). When evaluated in a `const` context, this triggers a
@@ -295,11 +294,5 @@ impl JoinWindowSecs {
             "'JoinWindowSecs' cannot be 0xFF (forbidden in Zigbee 3.0); max is 0xFE (254s)"
         );
         Self(secs)
-    }
-}
-
-impl Default for JoinWindowSecs {
-    fn default() -> Self {
-        Self::from_secs(180)    // 3 min
     }
 }

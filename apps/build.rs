@@ -14,11 +14,12 @@ use anyhow::*;
 use ezb_node_config::convert_toml;
 
 fn main() -> Result<()> {
-    // Detect when IDE is running us, and DO NOT ENGAGE with 'esp-idf-sys' if
-    // we're under IDE. i.e. keep this before 'embuild::...' - otherwise
-    // '.espressif' or '.embuild' start occurring      on the host disk.
+    // Detect when IDE is running us, and DO NOT ENGAGE with 'esp-idf-sys' if we're under IDE.
+    // i.e. keep this before 'embuild::...' - otherwise '.espressif' or '.embuild' start occurring
+    //      on the host disk.
     //
-    //  - Rust Rover: __CFBundleIdentifier=com.jetbrains.rustrover-EAP
+    //  - Rust Rover:
+    //      __CFBundleIdentifier=com.jetbrains.rustrover-EAP
     //  - Rust Rover (remote development):
     //      - REMOTE_DEV_SERVER_IS_NATIVE_LAUNCHER=1
     {
@@ -42,19 +43,17 @@ fn main() -> Result<()> {
 
     // Turn _all_ 'demo/{sub-path}/app.toml' -> 'demo/{sub-path}/.conf.rs'
     //
-    // Note: This needs to be done for all such targets, at once, whenever
-    // anything moves. This is      because of the 'build.rs' execution
-    // model: it's NOT RELATED TO INDIVIDUAL BUILDS, but      for providing
-    // dynamically built pre-compilation dependencies for any builds.
+    // Note: This needs to be done for all such targets, at once, whenever anything moves. This is
+    //      because of the 'build.rs' execution model: it's NOT RELATED TO INDIVIDUAL BUILDS, but
+    //      for providing dynamically built pre-compilation dependencies for any builds.
     //
     // Note 2:
-    //      If you create a new 'bin' target, you MUST add it here. That edit of
-    // 'build.rs' then      also triggers a new run.
+    //      If you create a new 'bin' target, you MUST add it here. That edit of 'build.rs' then
+    //      also triggers a new run.
     //
     // Note 3:
-    //      The output is among sources ('.conf.rs'), not 'OUT_DIR' (as often is
-    // customary) so that      also the IDE (if working in a VM) gets the
-    // generated contents.
+    //      The output is among sources ('.conf.rs'), not 'OUT_DIR' (as often is customary) so that
+    //      also the IDE (if working in a VM) gets the generated contents.
     {
         let demos = [
             // path
@@ -78,14 +77,14 @@ fn main() -> Result<()> {
                 let content = fs::read_to_string(&toml_path)
                     .with_context(|| format!("Not found: {}", toml_path_s))?;
 
-                // Note: If this happens, there's not really much debugging
-                // info. The output file      has not been
-                // created.  <<
+                // Note: If this happens, there's not really much debugging info. The output file
+                //      has not been created.
+                //  <<
                 //        Error: TOML parsing
                 //
                 //   Caused by:
-                //       Internal error (syntax error in generated code):
-                // expected `,`  <<
+                //       Internal error (syntax error in generated code): expected `,`
+                //  <<
                 let snippet = convert_toml(&content).context("TOML parsing")?;
 
                 let fn_ = format!("demo/{sub_path}/.conf.rs");
@@ -101,10 +100,9 @@ fn main() -> Result<()> {
 
     // Run _this build script_ again, if these change:
     //
-    // Note! Recompilation will happen, if 'src/*' changes, but 'build.rs' won't
-    // get run. Which is good.      Only environment changes that *affect
-    // the 'build.rs' output* need be mentioned.      TOML files have
-    // already been added.
+    // Note! Recompilation will happen, if 'src/*' changes, but 'build.rs' won't get run. Which is good.
+    //      Only environment changes that *affect the 'build.rs' output* need be mentioned.
+    //      TOML files have already been added.
     //
     println!("cargo::rerun-if-changed=build.rs");
 
@@ -112,9 +110,8 @@ fn main() -> Result<()> {
 }
 
 /**
- * Ensure there isn't a 'sdkconfig' file accidentally left at 'apps' level.
- * It *could* get picked up as the truth (instead of generating one below
- * "out dir"), and confuse builds.
+ * Ensure there isn't a 'sdkconfig' file accidentally left at 'apps' level. It *could* get picked
+ * up as the truth (instead of generating one below "out dir"), and confuse builds.
  */
 fn ensure_no_sdkconfig() {
     let fn_ = std::path::Path::new("sdkconfig");

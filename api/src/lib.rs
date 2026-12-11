@@ -14,8 +14,7 @@ mod access;
 pub use access::{
     //Accessor,
     Matcher,
-    *, /* device type specific accessors ('AccessColorDimmableLight' etc. ; they may grow to be
-        * many) */
+    *, // device type specific accessors ('AccessColorDimmableLight' etc. ; they may grow to be many)
 };
 
 mod app_signal;
@@ -31,12 +30,13 @@ pub use utils::{
 };
 
 mod types;
+pub use types::*;
+
 // Pass-through the config.
 //
 // Essential for the from-TOML-generated code.
 pub use ezb_node_config as config;
-use ezb_node_config::Config;
-pub use types::*; // just for own consumption, this way
+use ezb_node_config::Config; // just for own consumption, this way
 
 mod zcl_event;
 pub use zcl_event::*;

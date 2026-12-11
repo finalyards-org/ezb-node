@@ -1,6 +1,7 @@
 /*
  * Based on:
- *   - "Color dimmable light" example of 'esp-zigbee-sdk' v.2.0 -> https://github.com/espressif/esp-zigbee-sdk/tree/main/examples/home_automation_devices/color_dimmable_light
+ *   - "Color dimmable light" example of 'esp-zigbee-sdk' v.2.0
+ *       -> https://github.com/espressif/esp-zigbee-sdk/tree/main/examples/home_automation_devices/color_dimmable_light
  */
 use embassy_executor::Spawner;
 use esp_idf_svc::{
@@ -13,9 +14,8 @@ use ezb_node_apps::set_panic_hook;
 /**
  * The entry point.
  *
- * The main thread runs the application. Part/most of it happens within the
- * '[...]Coordinator' methods, which are called within the application
- * (main) thread.
+ * The main thread runs the application. Part/most of it happens within the '[...]Coordinator'
+ * methods, which are called within the application (main) thread.
  */
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {

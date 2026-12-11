@@ -14,8 +14,10 @@ Previous focus (achieved):
 
 ## Layers (workspace: raw, api, apps, config)
 
-- `raw/` (`ezb-node-raw`): 1:1 bindgen bindings (`wrap.h`, `build.rs`, `bindings.rs`). NO abstractions;
-  only filtering — `raw/src/lib.rs` re-exports just what `api` needs. No Rust features (see DESIGN.md).
+- `raw/` (`ezb-node-raw`): bindgen bindings (`wrap.h`, `build.rs`) plus thin hand-written helpers on the
+  bindgen types in `bindings.rs` (constructors, `Default` impls, conversions); filtering — `raw/src/lib.rs`
+  re-exports just what `api` needs. **Rule: nothing from `raw` may leak to `apps`**; `api` wraps everything
+  the application sees. No Rust features (see DESIGN.md).
   This is the `ESP_IDF_SYS_ROOT_CRATE`, so `[package.metadata.esp-idf-sys]` lives here.
 - `config/` (`ezb-node-config`): host-side library, NOT an ESP-IDF project. Turns `app.toml` into Rust
   source (`apps/demo/**/.conf.rs` — generated, git-ignored, never edit by hand). Used as a
@@ -73,6 +75,9 @@ ASK FIRST (or leave for the user to run):
   `NodeApi`).
 - Zigbee callbacks (`api/src/node/zigbee_task.rs`) must not block; they convert the event and send it
   to `CHANNEL`.
+- One Zigbee cluster (or protocol feature) per source file, e.g. `apps/demo/2/my_coordinator/ias_zone_client.rs`
+  and `power_config_client.rs`, `api/src/node/node_api/dt_ias_cie.rs`. Keeps the whole manageable for humans;
+  don't merge such files, and add a new file for a new cluster.
 - Comment conventions: `tbd.` = open item, `#feedback` = feedback for Espressif, `//r` = removed/old,
   `#[cfg(false)]` = parked code.
 

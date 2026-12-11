@@ -44,14 +44,12 @@ type ChannelT =
     Channel<CriticalSectionRawMutex, Option<(ShortAddr, MatchResponse)>, CHANNEL_CAPACITY>;
 
 /**
- * Carries out a groupcast call on the Zigbee network, listing all devices
- * (which are receiving on idle) that match the provided set of 'in' and
- * 'out' cluster id's.
+ * Carries out a groupcast call on the Zigbee network, listing all devices (which are receiving on
+ * idle) that match the provided set of 'in' and 'out' cluster id's.
  *
  * Lifespan:
- *   Remains valid throughout the matching mechanism. This also ensures that
- * what we place in the   fields remains available for the C API, until the
- * matching has ended.
+ *   Remains valid throughout the matching mechanism. This also ensures that what we place in the
+ *   fields remains available for the C API, until the matching has ended.
  */
 pub(super) struct MatchingContext<A: Accessor> {
     // For safety, keep pinned until the end of the matching process.
@@ -71,16 +69,14 @@ pub(super) struct MatchingContext<A: Accessor> {
     _marker: PhantomData<A>,
 }
 
-// By defining 'MatchingContextPinned', we can create methods. On
-// 'Pin<Box<..>>', we cannot.
+// By defining 'MatchingContextPinned', we can create methods. On 'Pin<Box<..>>', we cannot.
 //
 #[cfg(false)] // complex
 struct MatchingContextPinned(Pin<Box<MatchingContext>>);
 
 impl<A: Accessor> MatchingContext<A> {
     /**
-     * Create a pinned matcher (lives in the heap; stationary, i.e. fields
-     * can be passed to C APIs).
+     * Create a pinned matcher (lives in the heap; stationary, i.e. fields can be passed to C APIs).
      */
     pub(super) fn new_pinned() -> Pin<Box<Self>> {
         use ezb_af_profile_id_e::HA_PROFILE_ID; // HA = Home Automation
@@ -88,9 +84,8 @@ impl<A: Accessor> MatchingContext<A> {
         let in_cls: &[ezb_zcl_cluster_id_e] = A::IN_CLUSTERS;
         let out_cls: &[ezb_zcl_cluster_id_e] = A::OUT_CLUSTERS;
 
-        // Create a channel. The sending end is placed in the '.req.user_ctx' so
-        // we can feed it from the C callback (even if there were
-        // multiple matches going on).
+        // Create a channel. The sending end is placed in the '.req.user_ctx' so we can feed it from the C callback
+        // (even if there were multiple matches going on).
         //
         let channel: ChannelT = Channel::new();
 
@@ -102,10 +97,9 @@ impl<A: Accessor> MatchingContext<A> {
             vec.into_iter().map(|x| x as _).collect()
         };
 
-        // Make the struct in stages, writing '.field.cluster_list' at the end,
-        // once we've pinned the whole 'Self' in place, since the buffer
-        // we place there resides within 'Self'. This is a self-referencing
-        // structure (not the C part, but the C + our buffer).
+        // Make the struct in stages, writing '.field.cluster_list' at the end, once we've pinned the whole 'Self' in place,
+        // since the buffer we place there resides within 'Self'. This is a self-referencing structure (not the C part, but
+        // the C + our buffer).
         //
         let mut me_pinned: Pin<Box<Self>> = {
             let o = Self {
@@ -131,8 +125,7 @@ impl<A: Accessor> MatchingContext<A> {
         };
 
         // Now that the struct is pinned (i.e. stationary), we can:
-        //  - write '.req.field.cluster_list' (required by the C API) to point
-        //    to '._clusters' that owns the data
+        //  - write '.req.field.cluster_list' (required by the C API) to point to '._clusters' that owns the data
         //  - write '.user_ctx' to 'self' (we only need the channel, but..)
         {
             let poke = unsafe { me_pinned.as_mut().get_unchecked_mut() };
@@ -152,9 +145,8 @@ impl<A: Accessor> MatchingContext<A> {
     pub(super) fn start_matching(
         self: Pin<Box<MatchingContext<A>>>,
     ) -> impl Stream<Item = (ShortAddr, MatchEvent<A>)> {
-        // Note: It matters to the lifetimes that things are done *within* the
-        // 'stream!' block. The inside lasts      longer than the
-        // function body.
+        // Note: It matters to the lifetimes that things are done *within* the 'stream!' block. The inside lasts
+        //      longer than the function body.
         //
         stream! {
             // This code block gets executed, in a lazy manner, only once the application reads the stream.
@@ -212,16 +204,15 @@ impl<A: Accessor> MatchingContext<A> {
  *
  * @note Called within the Zigbee task.
  *
- * @note Google AI strongly suggests using the 'user_ctx' to point to the
- * _whole_ 'MatchingContext<A>'.       We only really need the channel, or a
- * sender to it. It's reasons are aliasing based concerns.
+ * @note Google AI strongly suggests using the 'user_ctx' to point to the _whole_ 'MatchingContext<A>'.
+ *       We only really need the channel, or a sender to it. It's reasons are aliasing based concerns.
  */
 extern "C" fn match_c_callback<A: Accessor>(
     response: *const ezb_zdo_match_desc_req_result_s,
     user_ctx: *mut c_void,
 ) {
-    // If this happens, the callback gets called even after a payload carrying
-    // an error. (needs 'feature = "_extra_safety"' to be set)
+    // If this happens, the callback gets called even after a payload carrying an error.
+    // (needs 'feature = "_extra_safety"' to be set)
     assert!(!user_ctx.is_null(), "C callback: 'user_ctx'==NULL");
 
     let Some(res) = parse(response) else {
@@ -243,8 +234,7 @@ extern "C" fn match_c_callback<A: Accessor>(
                 e
             );
 
-            // Embassy channel has no '.close()' - so we use a sentinel to stop
-            // the consumption.
+            // Embassy channel has no '.close()' - so we use a sentinel to stop the consumption.
             //
             if let Err(err) = tx.try_send(None) {
                 match err {
@@ -273,14 +263,15 @@ extern "C" fn match_c_callback<A: Accessor>(
 }
 
 /**
- * The _inner_ delivery mechanism. This is only for the inter-task
- * communications (Zigbee task -> application task).
+ * The _inner_ delivery mechanism. This is only for the inter-task communications (Zigbee task ->
+ * application task).
  */
 #[derive(Debug)]
 pub(super) enum MatchResponse {
     /// Successful binding
     ///
     /// @note Same Zigbee message may carry multiple endpoints (rare, but may).
+    ///
     Matches(Vec<u8>),
 
     /// Zigbee Device Profile errors; response from another node.
@@ -296,8 +287,8 @@ pub(super) enum MatchResponse {
 //pub struct ezb_zdo_match_desc_req_result_s {
 //     ///< Error code of the match descriptor request operation
 //     pub error: ezb_err_t,
-//     ///< Pointer to the match descriptor response field, NULL if error
-// occurred     pub rsp: *mut ezb_zdp_match_desc_rsp_field_t,
+//     ///< Pointer to the match descriptor response field, NULL if error occurred
+//     pub rsp: *mut ezb_zdp_match_desc_rsp_field_t,
 // }
 //
 //pub struct ezb_zdp_match_desc_rsp_field_s {
@@ -308,8 +299,8 @@ pub(super) enum MatchResponse {
 //     ///< Number of endpoints on the remote device that match the request
 //     /// criteria
 //     pub match_length: u8,
-//     ///< Pointer to array of endpoint numbers (uint8_t) that match the
-// criteria     pub match_list: *mut u8,
+//     ///< Pointer to array of endpoint numbers (uint8_t) that match the criteria
+//     pub match_list: *mut u8,
 // }
 fn parse(
     p: *const ezb_zdo_match_desc_req_result_s,
@@ -338,10 +329,8 @@ fn parse(
 
             let eps = match tmp {
                 None if match_length == 0 => {
-                    // Zigbee note: NULL is perfectly okay (combined with
-                    // 'match_length' == 0): the      remote
-                    // end point responds that it does not have matching
-                    // clusters.
+                    // Zigbee note: NULL is perfectly okay (combined with 'match_length' == 0): the
+                    //      remote end point responds that it does not have matching clusters.
                     //
                     &[]
                 }
@@ -349,9 +338,9 @@ fn parse(
                     core::slice::from_raw_parts(ptr, match_length as usize)
                 },
 
-                // Rest are corrupt cases (OR 'match_list' != NULL, 'match_length' ==0 can be
-                // tolerated, taking the pointer as one that should not be used.
-                // Change the above case if it needs to.
+                // Rest are corrupt cases (OR 'match_list' != NULL, 'match_length' ==0 can be tolerated,
+                // taking the pointer as one that should not be used. Change the above case if it needs to.
+                //
                 _ => {
                     return None;
                 }

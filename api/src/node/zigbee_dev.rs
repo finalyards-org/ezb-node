@@ -41,9 +41,8 @@ impl ZigbeeDev {
 
         // Only now, initialize the endpoints.
         //
-        // Note: If this can be called prior to registering the device, we
-        // should merge it to the      '.create_all_c()' above. tbd.
-        // #ask
+        // Note: If this can be called prior to registering the device, we should merge it to the
+        //      '.create_all_c()' above. tbd. #ask
         //
         ep_cfg.init_additional_clusters_c();
 

@@ -1,8 +1,7 @@
 use core::fmt;
 
 /**
- * Wrapper for 16-bit addresses; C represents them as u16, and has some
- * consts.
+ * Wrapper for 16-bit addresses; C represents them as u16, and has some consts.
  */
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ShortAddr(pub(crate) u16);

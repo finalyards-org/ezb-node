@@ -5,13 +5,11 @@ use ezb_node_raw::{
 };
 
 /**
- * One attribute's reporting configuration, sent to a remote device with
- * 'NodeApi::configure_reporting'.
+ * One attribute's reporting configuration, sent to a remote device with 'NodeApi::configure_reporting'.
  *
  * The remote device (cluster server) then reports the attribute:
  *   - at least every 'max_interval_secs' (even if it hasn't changed), and
- *   - when it has changed by at least 'change' - but not more often than
- *     every 'min_interval_secs'.
+ *   - when it has changed by at least 'change' - but not more often than every 'min_interval_secs'.
  */
 #[derive(Debug, Clone)]
 pub struct ReportConfig {
@@ -53,10 +51,6 @@ impl ReportingMinInterval {
 ///     - 2.5.7.1 "Configure Reporting Command Frame Format"
 ///         - 2.5.7.1.6 "Maximum Reporting Interval Field"
 ///
-// Carried value:
-//      - 0: (not mentioned in C API docs)              | no special mention (specs)
-//      - 1..=0xfffe: "interval in seconds" (API docs)  | (same) (specs)
-//      - 0xffff: "disable periodic reporting" (API docs) | "has not been configured" (specs)
 #[derive(Debug, Clone, Copy)]
 pub struct ReportingMaxInterval(u16);
 

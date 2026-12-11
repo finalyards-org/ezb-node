@@ -136,9 +136,8 @@ pub trait NodeApi {
      * @param src_ep     Our endpoint.
      * @param attr_ids   Attribute IDs (cluster specific).
      *
-     * @note The values arrive later, as a 'ZclEvent::ReadAttrResp'. With a
-     * sleepy end device, this      happens when it next polls its
-     * parent (seconds or longer).
+     * @note The values arrive later, as a 'ZclEvent::ReadAttrResp'. With a sleepy end device, this
+     *      happens when it next polls its parent (seconds or longer).
      */
     fn read_attributes(
         &self,
@@ -162,29 +161,24 @@ pub trait NodeApi {
             dst_ep,
             src_ep,
             cluster_id: cluster as u16,
-            ..crate::utils::c_zeroed() /* standard command, direction "to server", default
-                                        * response enabled */
+            ..crate::utils::c_zeroed() // standard command, direction "to server", default response enabled
         };
         cmd.payload.attr_number = ids.len() as u8;
         cmd.payload.attr_field = ids.as_mut_ptr();
 
         let _guard = ZigbeeGuard::acquire();
 
-        // STRONG ASSUMPTION: the command is serialized during the call (i.e.
-        // 'ids' need not outlive it). #feedback
+        // STRONG ASSUMPTION: the command is serialized during the call (i.e. 'ids' need not outlive it). #feedback
         EzbError::wrap(unsafe { ezb_zcl_read_attr_cmd_req(&cmd) })
     }
 
     /**
-     * Configure a remote device to report attributes of one of its clusters
-     * to us (ZCL "Configure Reporting").
+     * Configure a remote device to report attributes of one of its clusters to us (ZCL "Configure Reporting").
      *
-     * The reports are sent to the destinations in the remote device's
-     * *binding table*, so normally you'd first call 'bind_to_us' (for
-     * the same cluster).
+     * The reports are sent to the destinations in the remote device's *binding table*, so normally you'd first
+     * call 'bind_to_us' (for the same cluster).
      *
-     * @note The result arrives as a 'ZclEvent::ConfigReportResp'; the
-     * reports themselves as 'ZclEvent::ReportAttr'.
+     * @note The result arrives as a 'ZclEvent::ConfigReportResp'; the reports themselves as 'ZclEvent::ReportAttr'.
      */
     fn configure_reporting(
         &self,
@@ -242,15 +236,13 @@ pub trait NodeApi {
     }
 
     /**
-     * Ask a remote device to bind one of its clusters to our endpoint (ZDO
-     * "Bind Request").
+     * Ask a remote device to bind one of its clusters to our endpoint (ZDO "Bind Request").
      *
-     * Binding tells the remote where to send e.g. attribute reports. The
-     * binding is stored in the remote's non-volatile memory.
+     * Binding tells the remote where to send e.g. attribute reports. The binding is stored in the remote's
+     * non-volatile memory.
      *
-     * @param dst_addr   Short address of the remote device (the one whose
-     * binding table is changed). @param src_ieee   IEEE address of the
-     * remote device (the source of the binding; i.e. the same device).
+     * @param dst_addr   Short address of the remote device (the one whose binding table is changed).
+     * @param src_ieee   IEEE address of the remote device (the source of the binding; i.e. the same device).
      * @param src_ep     Remote endpoint hosting the cluster.
      * @param our_ep     Our endpoint (the destination of the binding).
      *
@@ -318,8 +310,7 @@ pub trait NodeApi {
 
     /**
      * @brief Perform "factory reset" procedure
-     * @note The device will completely erase the `zb_storage` partition and
-     * then restart
+     * @note The device will completely erase the `zb_storage` partition and then restart
      */
     #[cfg(false)]
     fn factory_reset(&self) {

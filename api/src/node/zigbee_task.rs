@@ -9,7 +9,6 @@ use ezb_node_raw::{
     ezb_zcl_core_action_callback_id_t,
     ezb_zcl_core_action_handler_register,
 };
-use log;
 
 use crate::{
     AppSignal,
@@ -29,14 +28,12 @@ use crate::{
 const AUTO_START: bool = false;
 
 /**
- * Separate, background FreeRTOS task for interacting with the
- * 'esp_zigbee_lib' callbacks (C side).
+ * Separate, background FreeRTOS task for interacting with the 'esp_zigbee_lib' callbacks (C side).
  *
  * @note Corresponds closely with C samples' 'esp_zigbee_stack_main_task'.
  */
-// tbd. !! try doing initialization outside of the Zigbee task (if that works,
-// it allows better      error management than here). e.g. a 'zigbee_spawn()'
-// that runs within the application task.
+// tbd. !! try doing initialization outside of the Zigbee task (if that works, it allows better
+//      error management than here). e.g. a 'zigbee_spawn()' that runs within the application task.
 //
 pub(crate) fn zigbee_task(cfg: &'static Config) -> ! {
     //    esp_zigbee_config_t config = ESP_ZIGBEE_DEFAULT_CONFIG();
@@ -55,9 +52,8 @@ pub(crate) fn zigbee_task(cfg: &'static Config) -> ! {
 
         log::trace!("ezb_app_signal_add_handler");
         EzbError::wrap(unsafe { ezb_app_signal_add_handler(Some(app_signal_handler)) }).unwrap();
-        // Rust note: Rust has a strict "never-null" rule for function pointers.
-        // This causes FFI      (the Rust/C interface) to require use of
-        // 'Option<&fn>'.
+        // Rust note: Rust has a strict "never-null" rule for function pointers. This causes FFI
+        //      (the Rust/C interface) to require use of 'Option<&fn>'.
     }
 
     log::info!(
@@ -66,18 +62,15 @@ pub(crate) fn zigbee_task(cfg: &'static Config) -> ! {
     );
 
     // ESP_ERROR_CHECK(esp_zigbee_create_zha_color_dimmable_light_device());
-    //      // just a sample what C does. Below code does more, because it's
-    // general in nature.
+    //      // just a sample what C does. Below code does more, because it's general in nature.
     {
         let endpoint_cfg: EndpointCreator = cfg.into();
 
-        // Create all the endpoints, and the device descriptor. Register the
-        // descriptor.
+        // Create all the endpoints, and the device descriptor. Register the descriptor.
         //
         let _dev = ZigbeeDev::new(endpoint_cfg).unwrap();
 
-        // C 'esp_zigbee_create_zha_color_dimmable_light_device()' also ties the
-        // ZCL handler:
+        // C 'esp_zigbee_create_zha_color_dimmable_light_device()' also ties the ZCL handler:
         //
         // ezb_zcl_core_action_handler_register(esp_zigbee_zcl_core_action_handler);
         //
@@ -89,8 +82,7 @@ pub(crate) fn zigbee_task(cfg: &'static Config) -> ! {
     //    ESP_ERROR_CHECK(esp_zigbee_start(false));
     //    esp_zigbee_launch_mainloop();
     {
-        // tbd. When exactly should we use auto-start 'true'/'false'?  Now
-        // keeping as-is in C examples (color-dimmable-light).
+        // tbd. When exactly should we use auto-start 'true'/'false'?  Now keeping as-is in C examples (color-dimmable-light).
         //
         EspError::wrap(unsafe { esp_zigbee_start(AUTO_START) }).unwrap();
 
@@ -133,19 +125,17 @@ extern "C" fn app_signal_handler(p_app_signal: *const ezb_app_signal_t) -> bool 
         return false; // not handled (could also say "handled"; this should not really be allowed to happen)
     }
 
-    // todo: 'true' is from C examples, but we will need a mechanism for the
-    // application to declare the logic, when      messages should be marked
-    // as handled, when skipped. #revisit
+    // todo: 'true' is from C examples, but we will need a mechanism for the application to declare the logic, when
+    //      messages should be marked as handled, when skipped. #revisit
     true
 }
 
 // ezb_zcl_core_action_callback_t
 extern "C" fn zcl_action_handler(
-    action_id: ezb_zcl_core_action_callback_id_t, /* u32 */
+    action_id: ezb_zcl_core_action_callback_id_t, /*u32*/
     msg: *mut ::core::ffi::c_void,
 ) {
-    // Note: It's possible the '.out' field of 'msg' would need to be written.
-    // .. #later
+    // Note: It's possible the '.out' field of 'msg' would need to be written. .. #later
 
     let Some(action_e) = ezb_zcl_core_action_callback_id_e::parse(action_id) else {
         log::error!("Unexpected ZCL core action (skipped): {}", action_id);

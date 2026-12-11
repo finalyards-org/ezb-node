@@ -1,15 +1,13 @@
 /*
  * Design:
  *   - Singleton; there's only one Node in a running system
- *   - Methods, not globals. Helps e.g. in IDE auto-completion: seeing only
- *     meaningful methods, based on context. In comparison, C API has
- *     everything as global functions, which is overwhelming.
- *   - Application RTOS task does not know about the underlying Zigbee task.
- *     The application is based on Embassy's 'async' for its own concurrency.
- *   - Extended design: Instead of pouring everything under 'Node' (flat), we
- *     have *multiple source files* (e.g. 'dt_ias_cie.rs') that are
- *     feature-based. For each source file, you should be able to tell its
- *     focus, and stick to the focus. :)
+ *   - Methods, not globals. Helps e.g. in IDE auto-completion: seeing only meaningful methods, based on context.
+ *       In comparison, C API has everything as global functions, which is overwhelming.
+ *   - Application RTOS task does not know about the underlying Zigbee task. The application is based
+ *       on Embassy's 'async' for its own concurrency.
+ *   - Extended design: Instead of pouring everything under 'Node' (flat), we have *multiple source files*
+ *       (e.g. 'dt_ias_cie.rs') that are feature-based. For each source file, you should be able to tell
+ *       its focus, and stick to the focus. :)
  */
 mod zigbee_task;
 
@@ -60,8 +58,7 @@ enum Payload {
 /**
  * Provides access to the radio.
  *
- * A **singleton** - you can create only one and it has "endless" (static)
- * lifespan.
+ * A **singleton** - you can create only one and it has "endless" (static) lifespan.
  *
  * @thread Application RTOS thread, throughout.
  *
@@ -79,9 +76,8 @@ pub trait Node {
     /**
      * Initialize the Zigbee side of things.
      *
-     * Launches the task that receives Zigbee events, converts them to
-     * Rust-friendly structs, and sends them over to us, the application
-     * task.
+     * Launches the task that receives Zigbee events, converts them to Rust-friendly structs, and
+     * sends them over to us, the application task.
      */
     fn init(cfg: &'static Config) -> Result<(), crate::Error>
     where

@@ -9,8 +9,8 @@ use crate::ClusterId;
 /**
  * @brief Structure containing information about a received ZCL command.
  *
- * Populated when a ZCL command is received and contains all addressing and
- * frame control information from the command header.
+ * Populated when a ZCL command is received and contains all addressing and frame control information from the
+ * command header.
  */
 //typedef struct ezb_zcl_cmd_hdr_s {
 //     ezb_address_t src_addr;   /*!< Source address (short and IEEE address). */
@@ -18,11 +18,11 @@ use crate::ClusterId;
 //     uint8_t       src_ep;     /*!< Source endpoint ID. */
 //     uint8_t       dst_ep;     /*!< Destination endpoint ID. */
 //     uint16_t      cluster_id; /*!< Cluster ID for the command. */
-//     uint16_t      profile_id; /*!< Application profile identifier (e.g., 0x0104 for Home
-// Automation). */     uint8_t       fc;         /*!< Frame control byte (frame type, direction,
-// etc.). */     uint16_t      manuf_code; /*!< Manufacturer code (0x0000 if not
-// manufacturer-specific). */     uint8_t       tsn;        /*!< Transaction sequence number
-// (0x00-0xFF). */     int8_t        rssi;       /*!< Received signal strength indicator in dBm. */
+//     uint16_t      profile_id; /*!< Application profile identifier (e.g., 0x0104 for Home Automation). */
+//     uint8_t       fc;         /*!< Frame control byte (frame type, direction, etc.). */
+//     uint16_t      manuf_code; /*!< Manufacturer code (0x0000 if not manufacturer-specific). */
+//     uint8_t       tsn;        /*!< Transaction sequence number (0x00-0xFF). */
+//     int8_t        rssi;       /*!< Received signal strength indicator in dBm. */
 //     uint8_t       cmd_id;     /*!< Command identifier (0x00-0xFF). */
 // } ezb_zcl_cmd_hdr_t;
 //
@@ -105,9 +105,8 @@ impl CommandHeader {
     }
 
     /**
-     * Command control for *replying* to the sender of this command: their
-     * address and endpoint become the destination; the endpoint the
-     * command came to becomes the source.
+     * Command control for *replying* to the sender of this command: their address and endpoint become the
+     * destination; the endpoint the command came to becomes the source.
      */
     #[allow(dead_code)] // not used in all feature combinations
     pub(crate) fn reply_ctrl(&self) -> ezb_zcl_cluster_cmd_ctrl_s {

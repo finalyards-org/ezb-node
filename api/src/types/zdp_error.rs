@@ -1,3 +1,4 @@
+#[cfg(feature = "_remote_any")]
 use ezb_node_raw::ezb_zdp_status_e;
 
 use strum;
@@ -12,8 +13,7 @@ use strum;
 pub enum ZdpError {
     /// The supplied request type was invalid.
     InvalidRequestType,
-    /// The requested device did not exist on a device following a child
-    /// descriptor request to a parent.
+    /// The requested device did not exist on a device following a child descriptor request to a parent.
     DeviceNotFound,
     /// The supplied endpoint was equal to 0x00 or between 0xf1 and 0xff.
     InvalidEp,
@@ -23,24 +23,21 @@ pub enum ZdpError {
     NotSupported,
     /// A timeout has occurred with the requested operation.
     Timeout,
-    /// The end device bind request was unsuccessful due to a failure to match
-    /// any suitable clusters.
+    /// The end device bind request was unsuccessful due to a failure to match any suitable clusters.
     NoMatch,
-    /// The unbind request was unsuccessful due to the coordinator or source
-    /// device not having an entry in its binding table to unbind.
+    /// The unbind request was unsuccessful due to the coordinator or source device not having an entry
+    /// in its binding table to unbind.
     NoEntry,
-    /// A child descriptor was not available following a discovery request to a
-    /// parent.
+    /// A child descriptor was not available following a discovery request to a parent.
     NoDescriptor,
     /// The device does not have space to support the requested operation.
     InsufficientSpace,
-    /// The device is not in the proper state to support the requested
-    /// operation.
+    /// The device is not in the proper state to support the requested operation.
     NotPermitted,
     /// The device does not have table space to support the operation.
     TableFull,
-    /// The permissions configuration table on the target indicates that the
-    /// request is not authorized from this device.
+    /// The permissions configuration table on the target indicates that the request is not authorized
+    /// from this device.
     NotAuthorized,
     /// The device doesn't have binding table space to support the operation
     BindingTableFull,
@@ -63,7 +60,7 @@ impl ZdpError {
     // 'ezb_zdp_status_e', and the compiler *will* check  that our match is
     // exhaustive.
     //
-    #[allow(dead_code)]     // @claude: When are these ('::new' and '::parse') needed; are there feature flags that they could (or the whole 'ZdpError') be naturally behind?
+    #[cfg(feature = "_remote_any")] // only used by remote matching ('access/matching_context.rs')
     pub(crate) fn new(v: ezb_zdp_status_e) -> Option<Self> {
         #[allow(non_camel_case_types)]
         type e = ezb_zdp_status_e; // trick; make 'match' treat them as enums
@@ -97,7 +94,7 @@ impl ZdpError {
     // Reality is, the 'esp_zigbee_lib' message structures give us 'u8's, not
     // enums.
     //
-    #[allow(dead_code)] // see above
+    #[cfg(feature = "_remote_any")]
     pub(crate) fn parse(v: u8) -> Option<Option<Self>> {
         ezb_zdp_status_e::from_repr(v as u32).map(Self::new)
     }

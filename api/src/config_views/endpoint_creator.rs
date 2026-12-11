@@ -37,13 +37,11 @@ use crate::{
 };
 
 /**
- * A view to a 'Config' struct used in creating -and initializing- end
- * points.
+ * A view to a 'Config' struct used in creating -and initializing- end points.
  *
  * Note:
- *   For a router node, it is perfectly okay not to have an endpoint (i.e.
- * just be a repeater).   For coordinator and end device, without an end
- * point there would be nothing.
+ *   For a router node, it is perfectly okay not to have an endpoint (i.e. just be a repeater).
+ *   For coordinator and end device, without an end point there would be nothing.
  *
  * Covers TOML sections '[endpoint.default]', '[endpoint.{id}]'.
  */
@@ -51,6 +49,7 @@ pub(crate) struct EndpointCreator(&'static BTreeMap<u8, Endpoint>);
 
 impl EndpointCreator {
     /// Create the configured endpoints.
+    ///
     pub(crate) fn create_all_c(&self, dev_desc: ezb_af_device_desc_t) -> Result<(), EzbEspError> {
         for (&ep_id, entry) in self.0 {
             log::debug!("Creating endpoint: {} {:?}", ep_id, entry);
@@ -59,8 +58,7 @@ impl EndpointCreator {
 
             // Attach to the device.
             //
-            // ESP_ERROR_CHECK(ezb_af_device_add_endpoint_desc(dev_desc,
-            // ep_desc));
+            // ESP_ERROR_CHECK(ezb_af_device_add_endpoint_desc(dev_desc, ep_desc));
             //
             EspError::wrap(unsafe { ezb_af_device_add_endpoint_desc(dev_desc, ep_desc) })?;
 
@@ -73,14 +71,15 @@ impl EndpointCreator {
     /// Initialize additional clusters.
     ///
     /// This needs to be called:
-    ///     - after the device has been registered ^-- tbd. IS THAT EVEN TRUE?
+    ///     - after the device has been registered
+    ///         ^-- tbd. IS THAT EVEN TRUE?
     ///
-    /// @note There is no parameter. The 'esp_zigbee_lib' affects the changes
-    /// based on endpoint     indices, which are available in the config
-    /// itself.
-    // #feedback 'esp_zigbee_lib' could be more specific, in its function
-    // documentation,     about the valid context of each function call.
-    // Like when they *may not* and when the     *can* be called.
+    /// @note There is no parameter. The 'esp_zigbee_lib' affects the changes based on endpoint
+    ///     indices, which are available in the config itself.
+    ///
+    // #feedback 'esp_zigbee_lib' could be more specific, in its function documentation,
+    //     about the valid context of each function call. Like when they *may not* and when the
+    //     *can* be called.
     //
     pub(crate) fn init_additional_clusters_c(&self) {
         for (&ep_id, entry) in self.0 {
@@ -91,8 +90,7 @@ impl EndpointCreator {
     }
 }
 
-// Allow an app to provide a static '&Config' where the needing party only needs
-// a view.
+// Allow an app to provide a static '&Config' where the needing party only needs a view.
 impl From<&'static Config> for EndpointCreator {
     fn from(c: &'static Config) -> Self {
         Self(&c.endpoints)
@@ -111,20 +109,17 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
         discover_server_clusters,
     } = entry;
 
-    // Note: It is possible to build 'config' with no 'DeviceType' support (not
-    // intended for any      endpoints; router only). This would provide us
-    // with an "empty enum" (that cannot exist,      and cannot be matched
-    // against, even if the code were never to get run)...
+    // Note: It is possible to build 'config' with no 'DeviceType' support (not intended for any
+    //      endpoints; router only). This would provide us with an "empty enum" (that cannot exist,
+    //      and cannot be matched against, even if the code were never to get run)...
     //
     //      There are ways around this (helpful feature as it otherwise is!):
     //          - add a '_Dummy' clause to the enum in question.
-    //          - conditionally compile the whole function (based on all
-    //            'dt_...' features)
-    //          - using '.clone()' to avoid a reference in the match; this
-    //            tricks the Rust compiler to allow such match to exist.
+    //          - conditionally compile the whole function (based on all 'dt_...' features)
+    //          - using '.clone()' to avoid a reference in the match; this tricks the Rust compiler to
+    //            allow such match to exist.
     //
-    //      The '.clone()' is arguably the easiest, cleanest. Note we only need
-    // it for router!
+    //      The '.clone()' is arguably the easiest, cleanest. Note we only need it for router!
     //
     #[cfg(feature = "router")]
     let device_type = device_type.clone();
@@ -141,8 +136,7 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
     };
 
     // ezb_zcl_cluster_desc_t basic_desc = {0};
-    // basic_desc = ezb_af_endpoint_get_cluster_desc(ep_desc,
-    // EZB_ZCL_CLUSTER_ID_BASIC, EZB_ZCL_CLUSTER_SERVER);
+    // basic_desc = ezb_af_endpoint_get_cluster_desc(ep_desc, EZB_ZCL_CLUSTER_ID_BASIC, EZB_ZCL_CLUSTER_SERVER);
     //
     // basic cluster: id 0
     let basic_desc: ezb_zcl_cluster_desc_t = unsafe {
@@ -155,10 +149,8 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
 
     // Add common fields.
     //
-    // ezb_zcl_basic_cluster_desc_add_attr(basic_desc,
-    // EZB_ZCL_ATTR_BASIC_MANUFACTURER_NAME_ID, (void *)ESP_MANUFACTURER_NAME);
-    // ezb_zcl_basic_cluster_desc_add_attr(basic_desc,
-    // EZB_ZCL_ATTR_BASIC_MODEL_IDENTIFIER_ID, (void *)ESP_MODEL_IDENTIFIER);
+    // ezb_zcl_basic_cluster_desc_add_attr(basic_desc, EZB_ZCL_ATTR_BASIC_MANUFACTURER_NAME_ID, (void *)ESP_MANUFACTURER_NAME);
+    // ezb_zcl_basic_cluster_desc_add_attr(basic_desc, EZB_ZCL_ATTR_BASIC_MODEL_IDENTIFIER_ID, (void *)ESP_MODEL_IDENTIFIER);
     {
         let CommonFields {
             manufacturer_name,
@@ -188,8 +180,7 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
 
         for cl in additional_client_clusters {
             let cluster_desc = match cl {
-                // Implicit for device types we support - should not come about as
-                // '.additional_client_clusters'
+                // Implicit for device types we support - should not come about as '.additional_client_clusters'
                 Cluster::OnOff | Cluster::LevelControl | Cluster::IasZone => {
                     unimplemented!()
                 }
@@ -206,11 +197,8 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
         }
     }
 
-    // @claude: Do you suggest to work on this, or remove it?
-    //
-    // NOT SURE if this is the place where discovery needs to take place. Also
-    // possible, we're already done (i.e. endpoint is created). tbd. compare
-    // to C switch sample.
+    // NOT SURE if this is the place where discovery needs to take place. Also possible, we're
+    // already done (i.e. endpoint is created). tbd. compare to C switch sample.
     //
     // demo 1/switch:
     // discover_server_clusters = ["HA::on_off", "HA::level_control"]
@@ -218,20 +206,19 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
     #[cfg(not(feature = "coordinator"))]
     {
         if let Some(_cls) = discover_server_clusters {
-            //todo!()
+            log::warn!("'discover_server_clusters' not implemented yet (ignored)");
         }
     }
 
     Ok(ep_desc)
 }
 
-/// Initialization places the necessary event listeners on the (already
-/// registered) endpoint.
+/// Initialization places the necessary event listeners on the (already registered) endpoint.
+///
 fn init_one_c(ep_id: u8, additional_client_clusters: &Vec<Cluster>) {
     for cl in additional_client_clusters {
         match cl {
-            // Implicit for device types we support - should not come about as
-            // '.additional_client_clusters'
+            // Implicit for device types we support - should not come about as '.additional_client_clusters'
             Cluster::OnOff | Cluster::LevelControl | Cluster::IasZone => {
                 unimplemented!()
             }
@@ -303,9 +290,8 @@ fn create_ias_cie(ep_id: u8) -> ezb_af_ep_desc_t {
     let clusters: [ezb_zcl_cluster_desc_t; 6] = [
         // Basic: mandatory for every device (and 'create_one_c' needs it, for the common fields).
         unsafe { ezb_zcl_basic_create_cluster_desc(NULL, CLUSTER_SERVER as u8) },
-        // Identify server: mandatory for IAS CIE per the Zigbee Home Automation (ZHA) device
-        // definition; also used by Zigbee 3.0 "Finding & Binding". Included for _standard
-        // compliance only_.
+        // Identify server: mandatory for IAS CIE per the Zigbee Home Automation (ZHA) device definition;
+        // also used by Zigbee 3.0 "Finding & Binding". Included for _standard compliance only_.
         unsafe { ezb_zcl_identify_create_cluster_desc(NULL, CLUSTER_SERVER as u8) },
         unsafe { ezb_zcl_ias_ace_create_cluster_desc(NULL, CLUSTER_SERVER as u8) },
         unsafe { ezb_zcl_identify_create_cluster_desc(NULL, CLUSTER_CLIENT as u8) },

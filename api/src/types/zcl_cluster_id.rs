@@ -22,7 +22,7 @@ pub enum ClusterId {
 }
 
 impl ClusterId {
-    pub(crate) fn parse(v: ezb_zcl_cluster_id_t /* u16 */) -> Option<Self> {
+    pub(crate) fn parse(v: ezb_zcl_cluster_id_t /*u16*/) -> Option<Self> {
         // We have two ranges of checks:
         //  - 'esp_zigbee_lib': check against completely unknown values
         //  - us: check against cluster id's 'ezb_node' does not yet support
@@ -92,7 +92,6 @@ impl core::fmt::Display for AttrIdDisplay<'_> {
         if let Some(s) = s_opt {
             write!(f, "{}", s)
         } else {
-            log::warn!("Unrecognized attr id ({:?}): {:?}", cluster_id, attr_id);
             write!(f, "{:?}: {:?} [unrecognized]", cluster_id, attr_id)
         }
     }
@@ -101,7 +100,6 @@ impl core::fmt::Display for AttrIdDisplay<'_> {
 mod power_config {
     use super::{AttrId, ZclAttr, ZclValue};
 
-    const MY_NAME: &'static str = "PowerConfig";
 
     pub(crate) const ATTR_BATTERY_VOLTAGE: AttrId =     AttrId(0x0020); // uint8 [100 mV]
     pub(crate) const ATTR_BATTERY_PERCENTAGE: AttrId =  AttrId(0x0021); // uint8 [0.5 %]
@@ -116,7 +114,6 @@ mod power_config {
                 write!(f, "Battery remaining: {}.{} %", v / 2, (v % 2) * 5)
             }
             (id, value) => {
-                log::warn!("Unrecognized attr or value ({MY_NAME}): {:?}: {:?}", id, value);
                 write!(f, "{:?}: {:?} [unrecognized]", id, value)
             }
         }
@@ -126,10 +123,7 @@ mod power_config {
         let s_ok = match *attr_id {
             ATTR_BATTERY_VOLTAGE => "Battery voltage",
             ATTR_BATTERY_PERCENTAGE => "Battery remaining",
-            id => {
-                log::warn!("Unrecognized attr id ({MY_NAME}): {:?}", id);
-                return None;
-            }
+            _ => return None,
         };
         Some(s_ok)
     }
@@ -137,7 +131,6 @@ mod power_config {
 
 mod ias_zone {
     use super::{AttrId, ZclAttr /*, ZclValue*/};
-    const MY_NAME: &'static str = "IAS Zone";
 
     //r pub(crate) const ATTR_BATTERY_VOLTAGE: AttrId =     AttrId(0x0020); // uint8 [100 mV]
 
@@ -147,21 +140,18 @@ mod ias_zone {
             //r    write!(f, "Battery voltage: {}.{} V", v / 10, v % 10)
             //r}
             (id, value) => {
-                log::warn!("Unrecognized attr or value ({MY_NAME}): {:?}: {:?}", id, value);
                 write!(f, "{:?}: {:?} [unrecognized]", id, value)
             }
         }
     }
 
-    pub(super) fn parse_attr_id(attr_id: &AttrId) -> Option<&'static str> {
-        log::warn!("Unrecognized attr id ({MY_NAME}): {:?}", attr_id);
+    pub(super) fn parse_attr_id(_attr_id: &AttrId) -> Option<&'static str> {
         None
     }
 }
 
 mod basic {
     use super::{AttrId, ZclAttr /*, ZclValue*/};
-    const MY_NAME: &'static str = "Basic";
 
     //r pub(crate) const ATTR_BATTERY_VOLTAGE: AttrId =     AttrId(0x0020); // uint8 [100 mV]
 
@@ -171,21 +161,18 @@ mod basic {
             //r    write!(f, "Battery voltage: {}.{} V", v / 10, v % 10)
             //r}
             (id, value) => {
-                log::warn!("Unrecognized attr or value ({MY_NAME}): {:?}: {:?}", id, value);
                 write!(f, "{:?}: {:?} [unrecognized]", id, value)
             }
         }
     }
 
-    pub(super) fn parse_attr_id(attr_id: &AttrId) -> Option<&'static str> {
-        log::warn!("Unrecognized attr id ({MY_NAME}): {:?}", attr_id);
+    pub(super) fn parse_attr_id(_attr_id: &AttrId) -> Option<&'static str> {
         None
     }
 }
 
 mod diagnostics {
     use super::{AttrId, ZclAttr, /*, ZclValue*/};
-    const MY_NAME: &'static str = "Basic";
 
     //r pub(crate) const ATTR_BATTERY_VOLTAGE: AttrId =     AttrId(0x0020); // uint8 [100 mV]
 
@@ -195,14 +182,12 @@ mod diagnostics {
             //r    write!(f, "Battery voltage: {}.{} V", v / 10, v % 10)
             //r}
             (id, value) => {
-                log::warn!("Unrecognized attr or value ({MY_NAME}): {:?}: {:?}", id, value);
                 write!(f, "{:?}: {:?} [unrecognized]", id, value)
             }
         }
     }
 
-    pub(super) fn parse_attr_id(attr_id: &AttrId) -> Option<&'static str> {
-        log::warn!("Unrecognized attr id ({MY_NAME}): {:?}", attr_id);
+    pub(super) fn parse_attr_id(_attr_id: &AttrId) -> Option<&'static str> {
         None
     }
 }

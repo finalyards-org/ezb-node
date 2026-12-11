@@ -82,8 +82,8 @@ impl Commissioner for MyCoordinator {
                 // Battery reporting. Only after a (fresh) join, since we need the sensor's IEEE address from
                 // the authorization. A sensor that re-enrolls without a re-join keeps its earlier configuration.
                 //
-                // @claude: This is a different place than before (where the call was made as part of
-                //      'IasZoneEnrollReq' handling. This should be fine? Separates battery and IAS CIE.
+                // NOTE FOR TESTING: THIS LINE WAS MOVED (@claude knows from where). PLEASE REMOVE THE
+                //      COMMENT ONCE WE HAVE TESTED with hardware that this is okay.
                 //
                 self.setup_battery_reporting(short_addr, device_addr);
             },

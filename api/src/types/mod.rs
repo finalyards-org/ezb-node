@@ -2,8 +2,8 @@
  * Types that are visible to the application.
  *
  * Rules:
- *   - We don't want to expose any of the 'raw' APIs to the applications.
- *     This means some wrapping/renaming.
+ *   - We don't want to expose any of the 'raw' APIs to the applications. This means some
+ *     wrapping/renaming.
  */
 // tbd. This may be eligible for breaking into sub-modules, one per each type?
 
@@ -51,13 +51,13 @@ pub use zdp_error::ZdpError;
  * @brief Base Device Behavior (BDB) operation mode.
  */
 // note:
-//      The entity is a bit mask, but only one value seems to be used in reality. Thus, exposing
-// this as a normal      'enum' seems okay.
+//      The entity is a bit mask, but only one value seems to be used in reality. Thus, exposing this as a normal
+//      'enum' seems okay.
 //      Plus for enum:
 //          - 'use BdbMode::...' will work (does not for 'struct' + inner consts)
 //      Plus for 'struct':
-//          - can carry the inner value ('ezb_bdb_comm_mode_e') directly, instead of the exposed C
-//            'uint'.
+//          - can carry the inner value ('ezb_bdb_comm_mode_e') directly, instead of the exposed C 'uint'.
+//
 #[derive(strum::FromRepr, Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)] // as in 'ezb_bdb_comm_capability_e' (though actual value range is less)
 pub enum BdbMode {

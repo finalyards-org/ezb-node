@@ -12,7 +12,7 @@ The demo uses two ESP32-C6 boards:
 
 |name|Zigbee&nbsp;role|provides|
 |---|---|---|
-|Light|controller|establishing the network; providing access to its multicolored LED|
+|Light|coordinator|establishing the network; providing access to its multicolored LED|
 |Switch|router|finding the light and steering; reads the BOOT button|
 
 Once you press `BOOT` on the Switch device, the light of the Light device should change hue and brightness.
@@ -23,14 +23,16 @@ Once you press `BOOT` on the Switch device, the light of the Light device should
 >- do not stare directly at it
 >- place e.g. a paper sticker or rubber pad to diffuse the light!
 
-### Binding
+### Joining and binding
 
-Binding the devices uses an "open" key (`"Zigbee09Alliance"`), i.e. there's a window (180s) that the `light` controller keeps the network open and *any* device with a suitable profile (a switch) will be able to join it.
+Joining the network uses the well-known default link key (`"ZigBeeAlliance09"`), i.e. there's a window (180s) that the `light` coordinator keeps the network open and *any* device with a suitable profile (a switch) will be able to join it.
 
-This binding can happen in two ways:
+After joining, the switch searches the network for a color dimmable light, and binds to it.
 
-- factory setup (1st time): the device's NVS (non-volatile storage) is empty; it does the binding and stores information of the counterpart in its NVS memory.
-- already bound (2..Nth time): booting up, the device finds binding information within its NVS and looks for exactly that device.  
+- first start (empty NVS, i.e. non-volatile storage): the light forms the network; the switch joins it, finds the light and binds to it.
+- later starts: both devices restore their network information from the NVS; no new join is needed.
+
+>Note: Binding and the button handling are currently incomplete. See [`TESTING.md`](TESTING.md) for what is expected to work.
 
 <!-- tbd. Once bringing SLED in, and having multiple modes: 
 
@@ -81,7 +83,7 @@ You can skip it on later runs: in that case the *code* gets flashed on the devic
 ```
 $ just lr
 [...]
-I (1668) ezb_node::node::commissioner: Network 26946 is open for 180 seconds
+I (1668) ezb_node::extras::commissioner: Network 26946 is open for 180 seconds
 ```
 
 >Hint: If you run out of the 3 minutes, press `Ctrl-R` to reset the devkit.

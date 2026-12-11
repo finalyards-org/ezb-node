@@ -5,8 +5,8 @@
  *   - IDE on host; WRONG FEATURES!!
  *   - 'cargo build' (CLI); correct features
  *
- * We call GNU 'make' from within the 'build.rs'. This allows us to build in
- * the normal Cargo way, yet benefit from file system dependency trees.
+ * We call GNU 'make' from within the 'build.rs'. This allows us to build in the normal Cargo way,
+ * yet benefit from file system dependency trees.
  */
 use std::{
     env,
@@ -17,7 +17,8 @@ use std::{
  */
 fn main() {
     // Detect when IDE is running us:
-    //  - Rust Rover (host): __CFBundleIdentifier=com.jetbrains.rustrover-EAP
+    //  - Rust Rover (host):
+    //      __CFBundleIdentifier=com.jetbrains.rustrover-EAP
     //  - Rust Rover (remote development):
     //      - IDEA_RESTART_VIA_EXIT_CODE=88
     //      - REMOTE_DEV_LAUNCHER_NAME_FOR_USAGE=remote-dev-server.sh
@@ -34,19 +35,11 @@ fn main() {
     // DEBUG: Show what we know about the compilation.
     //  <<
     //      ..
-    //    DEP_ESP_IDF_EMBUILD_ENV_PATH=/home/ubuntu/.espressif/tools/esp-clang/
-    // esp-19.1.2_20250312/esp-clang/bin:/home/ubuntu/.espressif/tools/
-    // riscv32-esp-elf/esp-14.2.0_20251107/riscv32-esp-elf/bin:/home/ubuntu/.
-    // espressif/tools/esp32ulp-elf/2.38_20240113/esp32ulp-elf/bin:/home/ubuntu/
-    // .espressif/tools/cmake/3.30.2/bin:/home/ubuntu/.espressif/tools/ninja/1.
-    // 12.1:/home/ubuntu/.espressif/tools/esp-rom-elfs/20241011:/home/ubuntu/.
-    // espressif/python_env/idf5.5_py3.12_env/bin:/home/ubuntu/bin:/home/ubuntu/
-    // .cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/
-    // usr/games:/usr/local/games:/snap/bin:/home/ubuntu/bin
-    //    DEP_ESP_IDF_EMBUILD_ESP_IDF_PATH=/home/ubuntu/.espressif/esp-idf/v5.5.
-    // 3      ..
-    //    OUT_DIR=/home/ubuntu/target/riscv32imac-esp-espidf/release/build/
-    // esp_zb_raw-8250c09cd209b0ce/out  <<
+    //    DEP_ESP_IDF_EMBUILD_ENV_PATH=/home/ubuntu/.espressif/tools/esp-clang/esp-19.1.2_20250312/esp-clang/bin:/home/ubuntu/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20251107/riscv32-esp-elf/bin:/home/ubuntu/.espressif/tools/esp32ulp-elf/2.38_20240113/esp32ulp-elf/bin:/home/ubuntu/.espressif/tools/cmake/3.30.2/bin:/home/ubuntu/.espressif/tools/ninja/1.12.1:/home/ubuntu/.espressif/tools/esp-rom-elfs/20241011:/home/ubuntu/.espressif/python_env/idf5.5_py3.12_env/bin:/home/ubuntu/bin:/home/ubuntu/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/ubuntu/bin
+    //    DEP_ESP_IDF_EMBUILD_ESP_IDF_PATH=/home/ubuntu/.espressif/esp-idf/v5.5.3
+    //      ..
+    //    OUT_DIR=/home/ubuntu/target/riscv32imac-esp-espidf/release/build/esp_zb_raw-8250c09cd209b0ce/out
+    //  <<
     #[cfg(false)]
     {
         env::vars().for_each(|(a, b)| {
@@ -156,21 +149,19 @@ fn main() {
 
     // What files should trigger a new 'build.rs' run, if they change?
     //
-    // Cargo note: 'build.rs' is _not_ executed for every build. It does not
-    // (need to) run e.g. if the sources change      (generally). Here, we
-    // list the files we know will need us to run, again.
+    // Cargo note: 'build.rs' is _not_ executed for every build. It does not (need to) run e.g. if the sources change
+    //      (generally). Here, we list the files we know will need us to run, again.
     //
     println!("cargo:rerun-if-changed=build.rs");
     // +
     println!("cargo:rerun-if-changed=Makefile");
     println!("cargo:rerun-if-changed=wrap.h");
     //
-    //#[cfg(false)]   // might also be harmful, causing rebuild loops (disabling
-    //#[cfg(false)] for now, at least on ESP-IDF 6.0 builds)
+    //#[cfg(false)]   // might also be harmful, causing rebuild loops (disabling for now, at least on ESP-IDF 6.0 builds)
     //println!("cargo:rerun-if-changed=tmp/bindings_0.rs");
     //
-    // This is  *output* but helps _dependent_crates_ to realize if it has been
-    // removed, and avoid a failing upstream build.
+    // This is  *output* but helps _dependent_crates_ to realize if it has been removed, and avoid a failing
+    // upstream build.
 
     // Note 2: 'Cargo.{toml|lock}' are tracked nonetheless.
 }
@@ -186,8 +177,6 @@ fn idf_stuff() {
         }
     }
 
-    //println!(r#"cargo::rustc-check-cfg=cfg(esp_idf_version_major,
-    // values("5"))"#); println!(r#"
-    // cargo::rustc-check-cfg=cfg(esp_idf_version, values("5.3", "5.4",
-    // "5.5"))"#);
+    //println!(r#"cargo::rustc-check-cfg=cfg(esp_idf_version_major, values("5"))"#);
+    //println!(r#"cargo::rustc-check-cfg=cfg(esp_idf_version, values("5.3", "5.4", "5.5"))"#);
 }

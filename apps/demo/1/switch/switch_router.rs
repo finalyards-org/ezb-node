@@ -31,11 +31,9 @@ impl SwitchRouter {
         let c = cfg::get();
         let () = <Self as Node>::init(c)?;
 
-        // tbd. eventually, (we could) make the 'config' generate a const entry
-        // (not using 'BTreeMap', for example).      The constness
-        // allows us to read the endpoint index corresponding to a certain
-        // device type,      into a const. Then feed it to the 'impl
-        // MatchColorDimmableLights', below.
+        // tbd. eventually, (we could) make the 'config' generate a const entry (not using 'BTreeMap', for example).
+        //      The constness allows us to read the endpoint index corresponding to a certain device type,
+        //      into a const. Then feed it to the 'impl MatchColorDimmableLights', below.
         //
         // Discover the index of 'HA::color_dimmer_switch' end point
         //
@@ -104,8 +102,7 @@ impl Node for SwitchRouter {
                     self.get_short_address()
                 );
 
-                // #HACK. Once we have the 'Config' as 'const', this can be
-                // deduced.
+                // #HACK. Once we have the 'Config' as 'const', this can be deduced.
                 const SRC_EP: u8 = 1; // MUST MATCH what's in TOML
 
                 // Searching the remote counterpart.
@@ -151,8 +148,7 @@ impl Node for SwitchRouter {
                     todo!()
                 }
 
-                // tbd. move to application task???  ('first_light' as a
-                // member?)
+                // tbd. move to application task???  ('first_light' as a member?)
                 log::info!("Listening to button presses...");
                 loop {
                     match btn_receive().await {
@@ -204,7 +200,7 @@ fn handle_button_press<const SRC_EP: u8>(
     count_ref: &mut u8,
 ) {
     let count = *count_ref;
-    *count_ref += 1;
+    *count_ref = count.wrapping_add(1);
 
     if count % 2 == 0 {
         // Even -> steer the level
