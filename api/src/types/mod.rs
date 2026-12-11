@@ -44,10 +44,8 @@ pub use zcl_report_config::{
     ReportMaxInterval,
 };
 
-#[cfg(not(feature = "coordinator"))]
-mod non_coordinator;
-#[cfg(not(feature = "coordinator"))]
-pub use non_coordinator::*;
+mod zdp_error;
+pub use zdp_error::ZdpError;
 
 /**
  * @brief Base Device Behavior (BDB) operation mode.

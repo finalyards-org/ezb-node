@@ -47,9 +47,6 @@ opt-level = "s"
 #
 # 'line-tables-only':   file names and line numbers in case of a panic
 #
-[profile.release.package.esp-zigbee-lib]
-debug = "line-tables-only"
-
 [profile.release.package.esp-idf-hal]
 debug = "line-tables-only"  # or: false
 

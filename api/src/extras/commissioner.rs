@@ -24,7 +24,7 @@ use crate::{
 pub trait Commissioner {
     /// A way for the application to follow what's happening (optional).
     /* (only if needed) async */
-    fn on_commissioning(&self, ev: CommissioningEvent) {
+    fn on_commissioning(&mut self, ev: CommissioningEvent) {
         let _ = ev;
         /* nada */
     }
@@ -51,7 +51,7 @@ trait CommissionerInternal: Commissioner + NodeApi {
     /**
      * Open the network for joining.
      *
-     * @param for_how_long After this time, the permit expires. Range is
+     * @param dur_secs After this time, the permit expires. Range is
      * 1..254 seconds.       Typical use in examples involving manual
      * feeding of install codes is 180s.
      *
@@ -60,12 +60,11 @@ trait CommissionerInternal: Commissioner + NodeApi {
      * "not memory" (panic might be justified) and       "on failed"
      * (what is that, really??) - which is vague (again, panic).
      */
-    fn open_network(&self, secs: JoinWindowSecs) -> () {
+    fn open_network(&self, dur_secs: JoinWindowSecs) -> () {
         let _guard = ZigbeeGuard::acquire();
         EzbError::wrap(unsafe {
-            ezb_bdb_open_network(secs.0)
-            // docs don't care to mention the unit (2.1.0), but examples use
-            // seconds.
+            ezb_bdb_open_network(dur_secs.0)
+            // docs don't care to mention the unit (2.1.0), but examples use seconds.
         })
         .unwrap_or_else(|e| {
             panic!("'ezb_bdb_open_network' failed with: {}", e);
@@ -81,7 +80,7 @@ trait CommissionerInternal: Commissioner + NodeApi {
  * @note Having this 'async' helps with handling timings (state lives within
  * the async block).
  */
-pub(crate) async fn handle_app_signal<C: Commissioner>(this: &C, sig: AppSignal) {
+pub(crate) async fn handle_app_signal<C: Commissioner>(this: &mut C, sig: AppSignal) {
     use AppSignal::*;
 
     const _1S: Duration = Duration::from_secs(1);
@@ -96,13 +95,8 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &C, sig: AppSignal)
         enter_commission_mode(mode)
     };
 
-    // Rust note: Needs to be 'mut' since the closure gets ownership of 'this'
-    // when called.
+    // Note: Let's make 'on_commissioning' 'async' _only_ if there is application level need.
     //
-    // Note: Let's make this 'async' _only_ if there is application level need.
-    //
-    let inform = |ev: CommissioningEvent| this.on_commissioning(ev);
-
     // Note: If there is an error, all we really can is log it, and keep going.
 
     match sig {
@@ -169,15 +163,13 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &C, sig: AppSignal)
         BdbSignalSteering(BdbStatus::Success) => {
             log::info!("Network steering completed.");
 
-            // For the sensor to join, the coordinator must send "Permit Join"
-            // to the network.
-            //
-            // Note: Since we have the device pre-configured, no need for a long
-            // join window.
-            //
-            let () = this.open_network(JoinWindowSecs::_3MIN);
+            const OPEN_FOR_SECS: u8 = 3 * 60;
 
-            log::info!("Network is now open for pairing for {} minute(s).", 1);
+            // For the sensor to join, the coordinator must send "Permit Join" to the network.
+            //
+            let () = this.open_network(JoinWindowSecs::from_secs(OPEN_FOR_SECS));
+
+            log::info!("Network is now open for pairing for {} minute(s).", OPEN_FOR_SECS / 60);
         }
         BdbSignalSteering(st) => {
             log::info!("Failed the network steering: st = {}", st);
@@ -214,7 +206,7 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &C, sig: AppSignal)
         } => {
             log::info!("Device authorized: {:#06x} ({})", short_addr, device_addr);
 
-            inform(CommissioningEvent::DeviceAuthorized {
+            this.on_commissioning(CommissioningEvent::DeviceAuthorized {
                 short_addr,
                 device_addr,
             });
@@ -233,7 +225,7 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &C, sig: AppSignal)
                 status
             );
 
-            inform(CommissioningEvent::DeviceAuthorizationFailed {
+            this.on_commissioning(CommissioningEvent::DeviceAuthorizationFailed {
                 short_addr,
                 device_addr,
                 auth_status: status,
@@ -276,32 +268,38 @@ pub enum CommissioningEvent {
     //...
 }
 
-/// A join window of 3 min is common and suggested (e.g. 'esp-zigbee-sdk' all
-/// examples use it).
+/// Zigbee 3.0 network permit joining duration (0x00..=0xFE seconds).
 ///
-/// During such a window, the joining devices often need to be brought into
-/// "pairing mode", by e.g. push of a button (this wakes up a deep-sleeping
-/// device).
-#[derive(Debug, Clone)]
+/// Value `0xFF` (forever) is forbidden in Zigbee R21 / 3.0 specifications.
+#[derive(Debug, Clone, Copy)]
+#[repr(transparent)]
 pub struct JoinWindowSecs(u8);
 
 impl JoinWindowSecs {
-    pub const _3MIN: Self = Self(180);
-    pub const _1MIN: Self = Self(60);
+    /// Close the network immediately (`0x00`).
+    pub const CLOSED: Self = Self(0x00);
 
-    /// Allow non-default joining windows to be given. Note that 0xff is banned
-    /// - as "joining forever".     @note: Special role of '0xff' is not
-    /// verified (@claude - can we have a reference)?
-    #[cfg(false)]
-    fn custom_secs(mut secs: u8) -> Self {
-        if secs == 0xff {
-            log::warn!(
-                "Changing {} -> {} (former would mean \"open forever\")",
-                secs,
-                254
-            );
-            secs = 254;
-        }
+    /// Default Zigbee BDB minimum commissioning window (`180` seconds).
+    pub const BDB_DEFAULT: Self = Self(180);
+
+    /// Maximum allowed single window in Zigbee 3.0 (`254` / `0xFE` seconds).
+    pub const MAX: Self = Self(0xFE);
+
+    /// Creates a new `PermitDuration` from seconds (`0..=254`).
+    ///
+    /// # Panics
+    /// Panics if `secs == 0xFF` (255). When evaluated in a `const` context, this triggers a
+    /// compile-time error.
+    pub const fn from_secs(secs: u8) -> Self {
+        assert!(secs != 0xFF,
+            "'JoinWindowSecs' cannot be 0xFF (forbidden in Zigbee 3.0); max is 0xFE (254s)"
+        );
         Self(secs)
+    }
+}
+
+impl Default for JoinWindowSecs {
+    fn default() -> Self {
+        Self::from_secs(180)    // 3 min
     }
 }

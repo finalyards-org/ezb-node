@@ -24,26 +24,9 @@ mod dt_ias_cie;
 #[cfg(feature = "dt_ias_cie")]
 pub use dt_ias_cie::*;
 
-// ⚡️ EXPLORING this way (suggested by Gemini) of how to:
-//  - combine traits from *multiple source files*
-//  - ..together so that the application does not need to use "prelude", or the
-//    extension traits
-//
-// The aim is they simply enable a feature, and voilá methods are added to the
-// 'NodeApi'.
-
-// Help trait collects extensions together.
-pub trait NodeApiExt: private::Sealed {}
-impl<T: NodeApi> NodeApiExt for T {}
-
-mod private {
-    pub trait Sealed {}
-    impl<T: super::NodeApi> Sealed for T {}
-}
-
-// Plug in actual extensions, one by one.
+// Extensions: feature-specific traits, each in its own source file. Implemented for every 'NodeApi'.
 #[cfg(feature = "dt_ias_cie")]
-impl<T: NodeApi> dt_ias_cie::NodeApiIasCie for T {}
+impl<T: NodeApi + ?Sized> dt_ias_cie::NodeApiIasCie for T {}
 
 //... tbd. more such extensions
 
@@ -54,14 +37,16 @@ impl<T: Node> NodeApi for T {}
 /// thread) that requires locking.
 ///
 /// @note Only methods that *APPLY TO ALL NODES* (not those behind feature
-/// flags) should be placed     directly within 'NodeApi'. The rest, e.g.
-/// 'dt_ias_cie' live in separate source files, but     **will be visible** to
-/// the application **as part** of the same 'NodeApi'.
+///     flags) should be placed directly within 'NodeApi'. The rest live in
+///     separate source files as their own extension traits (e.g. 'NodeApiIasCie'
+///     in 'dt_ias_cie.rs'). They are implemented automatically for every
+///     'NodeApi', but the application needs to bring the trait into scope:
+///     'use ezb_node::NodeApiIasCie;'.
 ///
 /// @note We could provide a '.guarded(|x| { x.aaa(); x.bbb() } )' interface
-/// that has the benefit     of allowing multiple calls per one lock. Currently,
-/// we don't. Everything is guarded,     but the application developer _does not
-/// need_ to know about it.
+///     that has the benefit of allowing multiple calls per one lock. Currently,
+///     we don't. Everything is guarded, but the application developer _does not
+///     need_ to know about it.
 pub trait NodeApi {
     /**
      * Get the PAN ID of the network.

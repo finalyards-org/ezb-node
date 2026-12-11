@@ -1,5 +1,3 @@
-#![cfg(not(feature = "coordinator"))]
-
 use ezb_node_raw::ezb_zdp_status_e;
 
 use strum;
@@ -66,6 +64,7 @@ impl ZdpError {
     // 'ezb_zdp_status_e', and the compiler *will* check  that our match is
     // exhaustive.
     //
+    #[allow(dead_code)]     // @claude: When are these ('::new' and '::parse') needed; are there feature flags that they could (or the whole 'ZdpError') be naturally behind?
     pub(crate) fn new(v: ezb_zdp_status_e) -> Option<Self> {
         #[allow(non_camel_case_types)]
         type e = ezb_zdp_status_e; // trick; make 'match' treat them as enums
@@ -105,6 +104,7 @@ impl ZdpError {
     // Reality is, the 'esp_zigbee_lib' message structures give us 'u8's, not
     // enums.
     //
+    #[allow(dead_code)] // see above
     pub(crate) fn parse(v: u8) -> Option<Option<Self>> {
         ezb_zdp_status_e::from_repr(v as u32).map(Self::new)
     }

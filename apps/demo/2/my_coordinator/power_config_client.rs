@@ -34,7 +34,7 @@ pub trait PowerConfigClient : NodeApi {
     /**
     * Handle a single ZCL event, from PowerConfig point of view.
     */
-    fn handle_zcl_event(api: &impl NodeApi, ev: &ZclEvent) -> ControlFlow<()> {
+    fn handle_zcl_event(&self, ev: &ZclEvent) -> ControlFlow<()> {
         //use ZclEvent::*;
 
         match ev {
@@ -51,11 +51,11 @@ pub trait PowerConfigClient : NodeApi {
     *
     * Done once, after enrollment.
     */
-    fn setup_battery_reporting(api: &impl NodeApi, short_addr: u16, ieee: IeeeAddr) {
+    fn setup_battery_reporting(&self, short_addr: u16, ieee: IeeeAddr) {
         let my_ep = super::my_ias_cie_ep();
 
         // Bind so that we get the reports
-        api.bind_to_us(short_addr, ieee, SENSOR_EP, ClusterId::PowerConfig, my_ep)
+        self.bind_to_us(short_addr, ieee, SENSOR_EP, ClusterId::PowerConfig, my_ep)
             .unwrap_or_else(|e| log::error!("Failed to send Bind Request: {}", e));
 
         // Configure reporting
@@ -65,11 +65,11 @@ pub trait PowerConfigClient : NodeApi {
             max_interval: BATTERY_REPORT_MAX,
             change: ReportableChange::U8(if attr_id == ATTR_BATTERY_VOLTAGE { 1 /*100 mV*/ } else { 2 /*1 %*/ }),
         });
-        api.configure_reporting(short_addr, SENSOR_EP, my_ep, ClusterId::PowerConfig, &records)
+        self.configure_reporting(short_addr, SENSOR_EP, my_ep, ClusterId::PowerConfig, &records)
             .unwrap_or_else(|e| log::error!("Failed to send Configure Reporting: {}", e));
 
         // 3. Read the current values (also tells which of the attributes the sensor supports).
-        api.read_attributes(short_addr, SENSOR_EP, my_ep, ClusterId::PowerConfig, &[ATTR_BATTERY_VOLTAGE, ATTR_BATTERY_PERCENTAGE])
+        self.read_attributes(short_addr, SENSOR_EP, my_ep, ClusterId::PowerConfig, &[ATTR_BATTERY_VOLTAGE, ATTR_BATTERY_PERCENTAGE])
             .unwrap_or_else(|e| log::error!("Failed to send Read Attributes: {}", e));
     }
 }

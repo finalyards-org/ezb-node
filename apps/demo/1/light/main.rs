@@ -82,7 +82,7 @@ mod my_coordinator {
 
     impl Commissioner for LightCoordinator {
         /// Informed
-        fn on_commissioning(&self, ev: CommissioningEvent) {
+        fn on_commissioning(&mut self, ev: CommissioningEvent) {
             log::info!("on_commissioning({:?})", ev);
         }
 

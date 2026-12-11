@@ -17,7 +17,20 @@ The demo uses two ESP32-C6 boards:
 
 Once you press `BOOT` on the Switch device, the light of the Light device should change hue and brightness.
 
-Commissioning is using "open" keys (`"Zigbee09Alliance"`), i.e. there's a window (180s) that the `light` controller keeps the network open and *any* suitable suitor will be able to join it.
+>🚨 WARNING!  The LED light on ESP32-C6 can be **BRIGHT**. To protect your eye sight:
+>
+>- do not bring the device near your face
+>- do not stare directly at it
+>- place e.g. a paper sticker or rubber pad to diffuse the light!
+
+### Binding
+
+Binding the devices uses an "open" key (`"Zigbee09Alliance"`), i.e. there's a window (180s) that the `light` controller keeps the network open and *any* device with a suitable profile (a switch) will be able to join it.
+
+This binding can happen in two ways:
+
+- factory setup (1st time): the device's NVS (non-volatile storage) is empty; it does the binding and stores information of the counterpart in its NVS memory.
+- already bound (2..Nth time): booting up, the device finds binding information within its NVS and looks for exactly that device.  
 
 <!-- tbd. Once bringing SLED in, and having multiple modes: 
 
@@ -34,11 +47,6 @@ Light:
 While the light is used differently from C, the nodes are still cross compatible with C implementations.
 -->
 
->🚨 WARNING!  The LED light on ESP32-C6 can be **BRIGHT**. To protect your eye sight:
->
->- do not bring the device near your face
->- do not stare directly at it
->- place e.g. a paper sticker or rubber pad to diffuse the light!
 
 ## Preparation
 
@@ -55,6 +63,17 @@ $ espflash board-info
 Pick one. It does not matter which device you flash first - just remember which you chose.
 
 >Note: The designation for the device can be either `ttyUSB{n}` or `ttyASU{n}`, depending on which port of the devkit you used. Both should work.
+
+
+### Erase the device(s)
+
+```
+$ espflash erase-flash
+```
+
+This is necessary on your first start, for **both the devices**.
+
+You can skip it on later runs: in that case the *code* gets flashed on the device but their pairing remains from the first time you joined them. To test forming the network, you must erase the flashes.
 
 
 ## Flash the Light

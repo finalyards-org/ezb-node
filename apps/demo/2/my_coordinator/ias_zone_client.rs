@@ -14,15 +14,15 @@ pub trait IasZoneClient: NodeApi {
     /**
     * Handle a single ZCL event, from IAS CIE point of view.
     */
-    fn handle_zcl_event(api: &impl NodeApi, ev: &ZclEvent) -> ControlFlow<()> {
+    fn handle_zcl_event(&self, ev: &ZclEvent) -> ControlFlow<()> {
         use ZclEvent::*;
 
         match ev {
-            IasZoneEnrollReq { ref header, zone_type, manuf_code, .. } => {
+            IasZoneEnrollReq { header, zone_type, manuf_code, .. } => {
                 log::info!("Zone Enroll Request: zone type {:#06x}, manufacturer {:#06x}; accepting as zone {}",
                     zone_type, manuf_code, ZONE_ID);
 
-                api.ias_zone_enroll_response(header, ZONE_ID, IasZoneEnrollResponse::Success)
+                self.ias_zone_enroll_response(header, ZONE_ID, IasZoneEnrollResponse::Success)
                     .unwrap_or_else(|e| log::error!("Failed to send Zone Enroll Response: {}", e));
 
                 ControlFlow::Break(())

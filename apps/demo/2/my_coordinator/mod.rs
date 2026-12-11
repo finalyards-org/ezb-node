@@ -97,25 +97,25 @@ impl Commissioner for MyCoordinator {
     /**
     * Run the received ZCL event through our logic.
     */
-    fn on_zcl_event(&mut self, ev: &ZclEvent) {
+    fn on_zcl_event(&mut self, ev: ZclEvent) {
         use ZclEvent::*;
 
         // Give the IAS CIE and PowerConfig handlers a first pick on the events.
         //
-        if IasZoneClient::handle_zcl_event(self, ev) .is_break() {
+        if IasZoneClient::handle_zcl_event(self, &ev) .is_break() {
             return;
         }
-        if PowerConfigClient::handle_zcl_event(self, ev) .is_break() {
+        if PowerConfigClient::handle_zcl_event(self, &ev) .is_break() {
             return;
         }
 
-        match ev {
+        match &ev {
             WriteAttrResp { .. } => {
                 // Expected as a response to 'write_ias_cie_address'.
                 log::info!("Write Attributes response: {:?}", ev);
             },
 
-            ConfigReportResp { ref info, ref failures, .. } => {
+            ConfigReportResp { info, failures, .. } => {
                 if failures.is_empty() {
                     log::info!("Configure Reporting ({}): success", info.cluster_id);
                 } else {
@@ -123,18 +123,18 @@ impl Commissioner for MyCoordinator {
                 }
             },
 
-            ReadAttrResp { ref info, ref variables, .. } => {
+            ReadAttrResp { info, variables, .. } => {
                 for v in variables {
                     match v {
                         ZclAttrReadResp::Success(value) =>
                             log::info!( "{}", info.cluster_id.fmt_attr_value(value) ),
                         ZclAttrReadResp::Failure(id, err) =>
-                            log::warn!("Read Attributes ({}): failed: {}", info.cluster_id.fmt_attr(id), err),
+                            log::warn!("Read Attributes ({}): failed: {}", info.cluster_id.fmt_attr_id(id), err),
                     }
                 }
             },
 
-            ReportAttr { ref info, ref variables, .. } => {
+            ReportAttr { info, variables, .. } => {
                 // E.g. Power Configuration (0x0001) battery attributes (see 'setup_battery_reporting').
                 log::info!("Attribute report ({}):", info.cluster_id);
                 for value in variables {
