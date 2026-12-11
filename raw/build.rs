@@ -120,13 +120,12 @@ fn main() {
         .arg("tmp/bindings_0.rs") // generate the Rust bindings
         .arg("tmp/libezb_wrap.a") // + the C-sourced object archive
 
-        // Normal: collect the output: '.output() .expect(...) .status;'
-        //|.output()
-        //|.expect("to be able to launch make")     // shown if 'make' not found on PATH
-        //|.status;
+        .output()
+        .expect("to be able to launch `make`") // shown if 'make' not found on PATH
+        .status;
 
-        // DEBUG: let the output flow on the console
-        .status().expect("to be able to launch make");
+        // NOTE: Another way (streams the output instead of collecting it):
+        //.status().expect("to be able to launch make");
 
     if !st.success() {
         panic!(

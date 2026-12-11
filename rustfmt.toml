@@ -18,7 +18,10 @@ trailing_comma = "Vertical"
 group_imports = "StdExternalCrate"
 
 # Formatting doc-comments.
-wrap_comments = true
+wrap_comments = false
+  # WARNING: 'true' wraps ALL comments (also commented-out code) at, mangling them. KEEP IT OFF!!!
+  #     It also uses 'comment_width' (default 80) instead of 'max_width' (100).
+
 normalize_doc_attributes = true
 
 # Format strings (google.ai: "useful with TOML constants, logs")

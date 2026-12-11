@@ -107,9 +107,7 @@ pub(crate) fn zigbee_task(cfg: &'static Config) -> ! {
 /**
  * Handler for Zigbee APP signals.
  *
- * @todo Is this called as an interrupt routine, or a normal one? Affects
- * the choice of Mutex       for guarding the 'Channel'. ISR: Critical...;
- * normal C code: ThreadModeRawMutex (from 'embassy_executor').
+ * Called within the Zigbee task (the stack's main loop).
  */
 // typedef void *ezb_app_signal_t;
 // typedef uint16_t ezb_app_signal_type_t;

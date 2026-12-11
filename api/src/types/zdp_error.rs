@@ -54,7 +54,6 @@ pub enum ZdpError {
     /// The request encountered a temporary failure but a retry at a later time
     /// should be attempted and may succeed. (+ 2.1.0)
     TemporaryFailure,
-    //r _Other(u8)
 }
 
 impl ZdpError {
@@ -92,12 +91,6 @@ impl ZdpError {
             e::EZB_ZDP_STATUS_FRAME_TOO_LARGE => Some(Self::FrameTooLarge),
             e::EZB_ZDP_STATUS_BAD_KN_METHOD => Some(Self::BadKnMethod),
             e::EZB_ZDP_STATUS_TEMPORARY_FAILURE => Some(Self::TemporaryFailure),
-            /***r
-            _ => {
-                log::warn!("Unknown ZDP error code: {} ({})", v, v as u32);
-                Some(Self::_Other(v as u8))
-            }
-            ***/
         }
     }
 

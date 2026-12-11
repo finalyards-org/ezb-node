@@ -41,8 +41,9 @@ use crate::{
 };
 
 // Channel:
-//  - fed by the Zigbee task (or ISR, not sure)
+//  - fed by the Zigbee task
 //  - consumed by the _application task_; async; lock for every call
+//  - the two are different RTOS threads -> 'CriticalSectionRawMutex'
 //
 static CHANNEL: Channel<CriticalSectionRawMutex, Payload, 10> = Channel::new();
 // tx: in 'zigbee_task'

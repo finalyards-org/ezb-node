@@ -155,7 +155,7 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &mut C, sig: AppSig
             enter_commission_mode(BdbMode::NetworkSteering)
         }
         BdbSignalFormation(st) => {
-            log::info!("Failed to form network: {}, st = {}", sig, st);
+            log::warn!("Failed to form network: {}, st = {}", sig, st);
 
             enter_commission_mode_after(_1S, BdbMode::NetworkFormation).await;
         }
@@ -241,7 +241,7 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &mut C, sig: AppSig
         }
 
         ZdoSignalLeaveIndication { short_addr, .. } => {
-            log::info!("Node {} is leaving the network.", short_addr);
+            log::info!("Node {:#06x} is leaving the network.", short_addr);
         }
 
         _ => {

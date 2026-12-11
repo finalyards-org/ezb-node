@@ -40,8 +40,8 @@ mod zcl_report_config;
 pub use zcl_report_config::{
     ReportConfig,
     ReportableChange,
-    ReportMinInterval,
-    ReportMaxInterval,
+    ReportingMinInterval,
+    ReportingMaxInterval,
 };
 
 mod zdp_error;

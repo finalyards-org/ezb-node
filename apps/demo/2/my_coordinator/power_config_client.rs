@@ -6,8 +6,8 @@ use ezb_node::{
     NodeApi,
     ReportConfig,
     ReportableChange,
-    ReportMinInterval,
-    ReportMaxInterval,
+    ReportingMinInterval,
+    ReportingMaxInterval,
     ZclEvent,
 };
 
@@ -18,8 +18,8 @@ use super::wiser_sensor::WISER_SENSOR_EP as SENSOR_EP;
 /// Note: While studying a sensor's battery behaviour, you may want to shorten these. The sensor
 ///     keeps the configuration (in its non-volatile memory) until it's re-joined.
 ///
-const BATTERY_REPORT_MIN: ReportMinInterval = ReportMinInterval::parse_secs(1 * _HOUR_SECS).unwrap();
-const BATTERY_REPORT_MAX: ReportMaxInterval = ReportMaxInterval::parse_secs(12 * _HOUR_SECS).unwrap();
+const BATTERY_REPORT_MIN: ReportingMinInterval = ReportingMinInterval::parse_secs(1 * _HOUR_SECS).unwrap();
+const BATTERY_REPORT_MAX: ReportingMaxInterval = ReportingMaxInterval::parse_secs(12 * _HOUR_SECS).unwrap();
 
 const _HOUR_SECS: u16 = 60 * 60;
 
