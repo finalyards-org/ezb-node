@@ -120,6 +120,22 @@ CARGO_WORKSPACE_DIR = { value = "", relative = true }
 #   <<
 BINDGEN_EXTRA_CLANG_ARGS="-Wno-expansion-to-defined"
 
+# Build with system-installed 'ninja' (instead of Makefile). 'esp-idf-sys' prefers Ninja but on 'aarch64' it is not enabled,
+# by default.
+#
+# Speed test:
+#       Ninja:    48s
+#       GNU make: 52s
+#
+#   - '~/.espressif' pre-warmed
+#   - 'cd raw; cargo clean; cargo build --release -vv'
+#   - as reported by the build itself (two runs, values within 1s):
+#
+# Steer 'ninja' parallelism.
+#
+ESP_IDF_CMAKE_GENERATOR="Ninja"
+CMAKE_BUILD_PARALLEL_LEVEL = "3"
+
 # An explicit set of components, to cut down the clear build time ('esp-idf-sys' builds ESP-IDF from sources; these
 # components provide all the support for Rust 'std').
 #

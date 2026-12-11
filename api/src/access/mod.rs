@@ -1,15 +1,15 @@
 #![cfg(feature = "_remote_any")]
 
 /**
-* 'access' is about finding, and binding with, remote counterparts over Zigbee.
-*
-* Such binding happens _between end points_ and thus, this code does not have anything to do
-* with the 'Node' struct. We *could* join them (and initially that was the intention) but it only
-* adds complexity.
-*/
-
+ * 'access' is about finding, and binding with, remote counterparts over
+ * Zigbee.
+ *
+ * Such binding happens _between end points_ and thus, this code does not
+ * have anything to do with the 'Node' struct. We *could* join them (and
+ * initially that was the intention) but it only adds complexity.
+ */
 mod matcher;
-pub(self) use matcher::Accessor;    // enough just for us: public uses more specific accessors
+pub(self) use matcher::Accessor; // enough just for us: public uses more specific accessors
 pub use matcher::Matcher;
 
 mod matching_context;

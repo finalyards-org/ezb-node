@@ -1,12 +1,10 @@
 use core::fmt;
 
-use ezb_node_raw::{
-    ezb_eui64_s,
-};
+use ezb_node_raw::ezb_eui64_s;
 
 /**
-* Used both for MAC addresses, and extended PAN IDs.
-*/
+ * Used both for MAC addresses, and extended PAN IDs.
+ */
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct IeeeAddr(pub(crate) u64);
 
@@ -25,7 +23,7 @@ impl From<ezb_eui64_s> for IeeeAddr {
 
 impl Into<ezb_eui64_s> for IeeeAddr {
     fn into(self) -> ezb_eui64_s {
-        self.0 .into()
+        self.0.into()
     }
 }
 
@@ -34,8 +32,10 @@ impl fmt::Display for IeeeAddr {
         let bytes = self.0.to_le_bytes();
 
         // Display MSB first (like MAC addresses)
-        write!(f, "{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
-           bytes[7], bytes[6], bytes[5], bytes[4], bytes[3], bytes[2], bytes[1], bytes[0]
+        write!(
+            f,
+            "{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+            bytes[7], bytes[6], bytes[5], bytes[4], bytes[3], bytes[2], bytes[1], bytes[0]
         )
     }
 }

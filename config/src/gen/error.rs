@@ -3,7 +3,7 @@
 use std::{
     borrow::Cow,
     fmt,
-    string::String
+    string::String,
 };
 
 #[derive(Debug)]
@@ -12,7 +12,7 @@ pub enum ConfigError {
     /// For example:
     ///     - string content not in expected syntax
     ///     - values out of expected range
-    ContentError(Cow<'static, str>),    // msg in '.0'
+    ContentError(Cow<'static, str>), // msg in '.0'
 
     ParseError(toml::de::Error),
     InternalError(syn::Error),
@@ -23,10 +23,10 @@ impl fmt::Display for ConfigError {
         match self {
             ConfigError::ContentError(msg) => {
                 write!(f, "{}", msg)
-            },
+            }
             ConfigError::ParseError(err) => {
                 write!(f, "TOML parsing: {err}")
-            },
+            }
             ConfigError::InternalError(err) => {
                 write!(f, "Internal error (syntax error in generated code): {err}")
             }
@@ -34,7 +34,8 @@ impl fmt::Display for ConfigError {
     }
 }
 
-// Allows diving to the core error. Good manners (also, required by e.g. 'anyhow')
+// Allows diving to the core error. Good manners (also, required by e.g.
+// 'anyhow')
 impl std::error::Error for ConfigError {
     fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
         match self {

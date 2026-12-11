@@ -1,2 +1,6 @@
 /tmp/
 /.BUILD_ENV
+
+# Temporary files an interrupted build (ninja) might leave hanging:
+-precompile.h.pch
+.macro_eval.c

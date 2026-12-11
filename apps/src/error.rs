@@ -1,5 +1,3 @@
-/*
-*/
 use core::fmt::{
     Display,
     Formatter,
@@ -8,8 +6,9 @@ use core::fmt::{
 use esp_idf_svc::sys::EspError;
 
 /**
-* An error that can arise either from the application (e.g. initialization), or some library (e.g. 'esp_zb').
-*/
+ * An error that can arise either from the application (e.g.
+ * initialization), or some library.
+ */
 #[derive(Debug)]
 pub enum AppError {
     Other(&'static str),

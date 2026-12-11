@@ -5,38 +5,47 @@ use ezb_node_raw::{
 };
 
 /**
-* One attribute's reporting configuration, sent to a remote device with 'NodeApi::configure_reporting'.
-*
-* The remote device (cluster server) then reports the attribute:
-*   - at least every 'max_interval_secs' (even if it hasn't changed), and
-*   - when it has changed by at least 'change' - but not more often than every 'min_interval_secs'.
-*/
+ * One attribute's reporting configuration, sent to a remote device with
+ * 'NodeApi::configure_reporting'.
+ *
+ * The remote device (cluster server) then reports the attribute:
+ *   - at least every 'max_interval_secs' (even if it hasn't changed), and
+ *   - when it has changed by at least 'change' - but not more often than
+ *     every 'min_interval_secs'.
+ */
 #[derive(Debug, Clone)]
 pub struct ReportConfig {
-    pub attr_id: u16,   // 'AttrId(u16)' if stays in "api"
-    pub min_interval: ReportConfigMinInterval,
-    pub max_interval: ReportConfigMaxInterval,
-    /// Minimum change that triggers a report. The variant also gives the attribute's type (which must match the
-    /// attribute's definition in the cluster).
+    pub attr_id: u16, // 'AttrId(u16)' if stays in "api"
+    pub min_interval: ReportMinInterval,
+    pub max_interval: ReportMaxInterval,
+    /// Minimum change that triggers a report. The variant also gives the
+    /// attribute's type (which must match the attribute's definition in the
+    /// cluster).
     pub change: ReportableChange,
 }
 
 /// Carrier of '.min_interval' for Report configuration.
 ///
-// Carried value is documented as:
-//     - 0: "immediate reporting"
-//     - 1..=0xfffe: "interval in seconds"
-//     - 0xffff: invalid (not mentioned)
+/// @spec Zigbee Document 075123:
+///     - 2.5.10.1 "Read Reporting Configuration Response Command Frame Format"
+///         - 2.5.10.1.5 "Minimum Reporting Interval Field"
+///
+// Carried value:
+//     - 0: "immediate reporting" (C API docs)              | no special mention (specs)
+//     - 1..=0xfffe: "interval in seconds" (C API docs)     | (same) (specs)
+//     - 0xffff: (not mentioned in C API docs)              | "has not been configured" (specs)
 #[derive(Debug, Clone, Copy)]
-pub struct ReportConfigMinInterval(u16);
+pub struct ReportMinInterval(u16);
 
-impl ReportConfigMinInterval {
-    pub const IMMEDIATE: Self = Self(0);
+impl ReportMinInterval {
+    pub const IMMEDIATE: Self = Self(0);    // given special notion in C docs, but really just "0 secs"
+    //pub const NOT_CONFIGURED: Self = Self(0xffff);  // from the specs; likely not applicable for 'SEND'
 
-    pub fn parse_secs(secs: u16) -> Option<Self> {
+    pub const fn parse_secs(secs: u16) -> Option<Self> {
         match secs {
-            0|0xffff => None,   // invalid (if given as seconds)
-            x => Some(Self(x))
+            0 => Some(Self::IMMEDIATE),     // treat it as if seconds (spec makes no distinction)
+            0xffff => None, // invalid, if given as seconds
+            x => Some(Self(x)),
         }
     }
 
@@ -47,21 +56,24 @@ impl ReportConfigMinInterval {
 
 /// Carrier of '.max_interval' for Report configuration.
 ///
-// Carried value is documented as:
-//      - 0: invalid (not mentioned)
-//      - 1..=0xfffe: "interval in seconds"
-//      - 0xffff: "disable periodic reporting"
-//
+/// @spec Zigbee Document 075123:
+///     - 2.5.10.1 "Read Reporting Configuration Response Command Frame Format"
+///         - 2.5.10.1.6 "Maximum Reporting Interval Field"
+///
+// Carried value:
+//      - 0: (not mentioned in C API docs)              | no special mention (specs)
+//      - 1..=0xfffe: "interval in seconds" (API docs)  | (same) (specs)
+//      - 0xffff: "disable periodic reporting" (API docs) | "has not been configured" (specs)
 #[derive(Debug, Clone, Copy)]
-pub struct ReportConfigMaxInterval(u16);
+pub struct ReportMaxInterval(u16);
 
-impl ReportConfigMaxInterval {
+impl ReportMaxInterval {
     pub const DISABLED: Self = Self(0xffff);
 
-    pub fn parse_secs(secs: u16) -> Option<Self> {
+    pub const fn parse_secs(secs: u16) -> Option<Self> {
         match secs {
-            0|0xffff => None,     // invalid
-            x => Some(Self(x))
+            0 | 0xffff => None, // invalid (as secs)
+            x => Some(Self(x)),
         }
     }
 

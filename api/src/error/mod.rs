@@ -1,9 +1,10 @@
 /*
-* Zigbee errors.
-*
-* Design intent:
-*   The 'Error' struct is intended to be easily usable by 'anyhow' library, on the application level.
-*/
+ * Zigbee errors.
+ *
+ * Design intent:
+ *   The 'Error' struct is intended to be easily usable by 'anyhow' library,
+ * on the application level.
+ */
 use core::fmt::{
     Display,
     Formatter,
@@ -17,7 +18,7 @@ pub(super) use ezb_error::EzbError;
 
 #[derive(Debug)]
 pub enum Error {
-    AlreadyInUse,       // only one Controller/Router/EndDevice allowed
+    AlreadyInUse, // only one Controller/Router/EndDevice allowed
     InitializationFailed(EzbEspError),
     SpawnFailed(std::io::Error),
 }
@@ -39,7 +40,8 @@ impl Display for Error {
 }
 
 impl core::error::Error for Error {
-    // 'anyhow' would be able to work without this, but this presumably enhances output details.
+    // 'anyhow' would be able to work without this, but this presumably enhances
+    // output details.
     fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
         match self {
             Self::AlreadyInUse => None,
@@ -49,9 +51,8 @@ impl core::error::Error for Error {
     }
 }
 
-/// Carrier for either 'EspError' (esp_idf_...) or 'EzbError' (esp_zigbee_lib) errors (but not
-/// others).
-///
+/// Carrier for either 'EspError' (esp_idf_...) or 'EzbError' (esp_zigbee_lib)
+/// errors (but not others).
 #[derive(Debug)]
 pub enum EzbEspError {
     Esp(EspError),

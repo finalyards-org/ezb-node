@@ -1,27 +1,21 @@
 /*
-* Based on:
-*   - "Color dimmer switch" example of 'esp-zigbee-sdk' v.2.0
-*       -> https://github.com/espressif/esp-zigbee-sdk/tree/main/examples/home_automation_devices/color_dimmer_switch
-*/
-use embassy_executor::{
-    Spawner,
-};
-
+ * Based on:
+ *   - "Color dimmer switch" example of 'esp-zigbee-sdk' v.2.0 -> https://github.com/espressif/esp-zigbee-sdk/tree/main/examples/home_automation_devices/color_dimmer_switch
+ */
+use embassy_executor::Spawner;
 use esp_idf_hal::{
-    gpio::{PinDriver, Pull},
+    gpio::{
+        PinDriver,
+        Pull,
+    },
     peripherals::Peripherals,
 };
 use esp_idf_svc::{
     nvs::EspDefaultNvsPartition,
     sys::link_patches,
 };
-use ezb_node::{
-    Node,
-};
-
-use ezb_node_apps::{
-    set_panic_hook,
-};
+use ezb_node::Node;
+use ezb_node_apps::set_panic_hook;
 
 mod switch_router;
 use switch_router::SwitchRouter;
@@ -30,11 +24,12 @@ mod button_task;
 use button_task::button_task;
 
 /**
-* The entry point.
-*
-* The main thread runs the application. Part/most of it happens within the '[...]Router' methods,
-* which are called within the application (main) thread.
-*/
+ * The entry point.
+ *
+ * The main thread runs the application. Part/most of it happens within the
+ * '[...]Router' methods, which are called within the application (main)
+ * thread.
+ */
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
     // 'esp-idf-sys' needs it. See https://github.com/esp-rs/esp-idf-template/issues/71
@@ -57,7 +52,7 @@ async fn main(spawner: Spawner) {
         // Set GPIO9 (BOOT btn) as input (pressed is Low)
         let btn_pin = PinDriver::input(peripherals.pins.gpio9, Pull::Up).unwrap();
 
-        spawner.spawn( button_task(btn_pin).unwrap() );
+        spawner.spawn(button_task(btn_pin).unwrap());
     }
 
     // Initialize the flash.
@@ -68,7 +63,7 @@ async fn main(spawner: Spawner) {
         core::mem::forget(part);
     }
 
-    spawner.spawn( node_task() .unwrap_or_else(|e| panic!("spawn failed: {:?}", e)) );
+    spawner.spawn(node_task().unwrap_or_else(|e| panic!("spawn failed: {:?}", e)));
 
     // Processing happens in the background.
     loop {
@@ -83,5 +78,5 @@ async fn node_task() -> ! {
 
     log::debug!("Starting zigbee node");
 
-    zb_node.run_loop() .await;
+    zb_node.run_loop().await;
 }

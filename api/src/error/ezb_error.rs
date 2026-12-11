@@ -1,15 +1,15 @@
 /*
-* Covering 'esp_zigbee_lib' errors.
-*
-* Background:
-*   The raw level prepares 'ezb_err_e' for us, which is a Strum-enabled enum carrying all known
-*   values.
-*/
-use log::warn;
+ * Covering 'esp_zigbee_lib' errors.
+ *
+ * Background:
+ *   The raw level prepares 'ezb_err_e' for us, which is a Strum-enabled enum
+ * carrying all known   values.
+ */
 use ezb_node_raw::{
     ezb_err_e,
-    ezb_err_t,  // 'ffi::c_int'
+    ezb_err_t, // 'ffi::c_int'
 };
+use log::warn;
 
 /// C side errors
 ///
@@ -22,29 +22,35 @@ use ezb_node_raw::{
 ///     - improve the naming (based on doc-comments in the C source)
 ///
 /// The purpose is _not_ to:
-///     - be able to programmatically differentiate between the codes, i.e. we don't expand them
-///       into Rust enums
-///
+///     - be able to programmatically differentiate between the codes, i.e. we
+///       don't expand them into Rust enums
 #[derive(Debug, strum::Display)]
 pub enum EzbError {
-    //  #define EZB_ERR_NO_MEM        EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x01) /*!< No sufficient memory */
-    //  #define EZB_ERR_INV_ARG       EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x02) /*!< Invalid argument */
-    //  #define EZB_ERR_INV_STATE     EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x03) /*!< Invalid state */
-    //  #define EZB_ERR_INV_SIZE      EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x04) /*!< Invalid size */
-    //  #define EZB_ERR_NOT_FOUND     EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x05) /*!< Requested resource not found */
-    //  #define EZB_ERR_NOT_SUPPORTED EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x06) /*!< Operation is not supported */
-    //  #define EZB_ERR_TIMEOUT       EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x07) /*!< Operation timed out */
-    //  #define EZB_ERR_ABORT         EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x08) /*!< Operation is aborted */
-    //  #define EZB_ERR_BUSY          EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x09) /*!< Busy state */
-    //  #define EZB_ERR_EXISTED       EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x0A) /*!< Resource is already existed */
-    //  #define EZB_ERR_NOT_FINISHED  EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x0C) /*!< Operation is not fully finished */
-    //  #define EZB_ERR_NOT_ALLOWED   EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x0D) /*!< Operation is not allowed */
+    //  #define EZB_ERR_NO_MEM        EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x01) /*!< No
+    // sufficient memory */  #define EZB_ERR_INV_ARG
+    // EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x02) /*!< Invalid argument */
+    //  #define EZB_ERR_INV_STATE     EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x03) /*!< Invalid
+    // state */  #define EZB_ERR_INV_SIZE      EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x04)
+    // /*!< Invalid size */  #define EZB_ERR_NOT_FOUND
+    // EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x05) /*!< Requested resource not found */
+    //  #define EZB_ERR_NOT_SUPPORTED EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x06) /*!<
+    // Operation is not supported */  #define EZB_ERR_TIMEOUT
+    // EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x07) /*!< Operation timed out */
+    //  #define EZB_ERR_ABORT         EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x08) /*!<
+    // Operation is aborted */  #define EZB_ERR_BUSY
+    // EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x09) /*!< Busy state */
+    //  #define EZB_ERR_EXISTED       EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x0A) /*!< Resource
+    // is already existed */  #define EZB_ERR_NOT_FINISHED
+    // EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x0C) /*!< Operation is not fully finished */
+    //  #define EZB_ERR_NOT_ALLOWED   EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x0D) /*!<
+    // Operation is not allowed */
     //
-    //  #define EZB_ERR_PARSE         EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x10) /*!< Fail to parse frame/packet */
-    //  #define EZB_ERR_EMPTY_DATA    EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x11) /*!< Received Empty data */
-    //  #define EZB_ERR_DROP          EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x12) /*!< Frame is dropped */
-    //  #define EZB_ERR_SECURITY      EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x13) /*!< Fail to process security */
-    //
+    //  #define EZB_ERR_PARSE         EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x10) /*!< Fail to
+    // parse frame/packet */  #define EZB_ERR_EMPTY_DATA
+    // EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x11) /*!< Received Empty data */
+    //  #define EZB_ERR_DROP          EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC, 0x12) /*!< Frame is
+    // dropped */  #define EZB_ERR_SECURITY      EZB_MAKE_ERROR(EZB_ERR_CATEGORY_GENERIC,
+    // 0x13) /*!< Fail to process security */
     NoSufficientMemory,
     InvalidArgument,
     InvalidState,
@@ -72,18 +78,18 @@ pub enum EzbError {
     MacChannelAccessFailure,
     MacNoAck,
 
-    _Other(ezb_err_t)   // "catch all" for possible other values
+    _Other(ezb_err_t), // "catch all" for possible other values
 }
 
 impl EzbError {
     /// @return None if 'ezb_err_t' is 0
     ///     Otherwise, a Rust-side enum that matches the C-side error code.
-    ///
     fn parse(v: ezb_err_t) -> Option<Self> {
         if v == 0 {
-            None    // no error
+            None // no error
         } else {
-            let x = if let Some(e) = ezb_err_e::parse(v) {     // recognized value
+            let x = if let Some(e) = ezb_err_e::parse(v) {
+                // recognized value
                 use ezb_err_e::*;
                 match e {
                     NO_MEM => Self::NoSufficientMemory,
@@ -105,7 +111,6 @@ impl EzbError {
 
                     MAC_CHANNEL_ACCESS_FAILURE => Self::MacChannelAccessFailure,
                     MAC_NO_ACK => Self::MacNoAck,
-
                     // exhaustive match
                 }
             } else {
@@ -126,4 +131,3 @@ impl EzbError {
 }
 
 impl core::error::Error for EzbError {}
-

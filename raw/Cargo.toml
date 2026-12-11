@@ -12,7 +12,7 @@ publish = false
 #   -> https://components.espressif.com/components/espressif/esp-zigbee-lib/versions/2.1.0/readme
 #
 [[package.metadata.esp-idf-sys.extra_components]]
-remote_component = { name = "espressif/esp-zigbee-lib", version = "2.1.0" }
+remote_component = { name = "espressif/esp-zigbee-lib", version = "2.1.1" }
 
 [dependencies]
 log.workspace = true
@@ -29,7 +29,6 @@ strum = { version = "0.28", features = ["derive"] }
 default = []
 
 # ESP32 devices with Zigbee support (currently targeting only C6).
-# tbd. Can we drive 'esp-idf-sys' and the ESP-IDF toolchain with this, i.e. choose MCU from above?
 esp32c6 = []
 
 # ZCL clusters |1| _may_be_ presented as features. This helps you clearly see, which clusters are implemented.
@@ -38,7 +37,6 @@ esp32c6 = []
 #   |2|: https://docs.espressif.com/projects/esp-zigbee-sdk/en/latest/esp32c6/introduction.html#ha-automation-device-types
 #
 # However, the use of features is NOT INTENDED FOR EXTERNAL USE. Only 'api' is steered by features.
-# See 'DESIGN.md'.
 #
 #R Supported Zigbee clusters; based on 'esp_zigbee_attribute.h':
 #zcl_basic = []

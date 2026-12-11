@@ -1,15 +1,13 @@
 /*
-* Types that are visible to the application.
-*
-* Rules:
-*   - We don't want to expose any of the 'raw' APIs to the applications. This means some
-*     wrapping/renaming.
-*/
+ * Types that are visible to the application.
+ *
+ * Rules:
+ *   - We don't want to expose any of the 'raw' APIs to the applications.
+ *     This means some wrapping/renaming.
+ */
 // tbd. This may be eligible for breaking into sub-modules, one per each type?
 
-use ezb_node_raw::{
-    ezb_bdb_comm_mode_e,
-};
+use ezb_node_raw::ezb_bdb_comm_mode_e;
 
 mod addr_mode;
 pub use addr_mode::AddrMode;
@@ -18,7 +16,10 @@ mod zcl_error;
 pub use zcl_error::ZclError;
 
 mod zcl_attr;
-pub use zcl_attr::{ZclAttr, ZclValue};
+pub use zcl_attr::{
+    ZclAttr,
+    ZclValue,
+};
 
 mod zcl_attr_id;
 pub use zcl_attr_id::AttrId;
@@ -35,34 +36,41 @@ pub use zcl_attr_read_resp::ZclAttrReadResp;
 mod zcl_attr_write_resp;
 pub use zcl_attr_write_resp::ZclAttrWriteResp;
 
-mod zdp_error;
-pub use zdp_error::ZdpError;
-
 mod zcl_report_config;
-pub use zcl_report_config::{ReportConfig, ReportableChange};
+pub use zcl_report_config::{
+    ReportConfig,
+    ReportableChange,
+    ReportMinInterval,
+    ReportMaxInterval,
+};
+
+#[cfg(not(feature = "coordinator"))]
+mod non_coordinator;
+#[cfg(not(feature = "coordinator"))]
+pub use non_coordinator::*;
 
 /**
-* @brief Base Device Behavior (BDB) operation mode.
-*/
+ * @brief Base Device Behavior (BDB) operation mode.
+ */
 // note:
-//      The entity is a bit mask, but only one value seems to be used in reality. Thus, exposing this as a normal
-//      'enum' seems okay.
+//      The entity is a bit mask, but only one value seems to be used in reality. Thus, exposing
+// this as a normal      'enum' seems okay.
 //      Plus for enum:
 //          - 'use BdbMode::...' will work (does not for 'struct' + inner consts)
 //      Plus for 'struct':
-//          - can carry the inner value ('ezb_bdb_comm_mode_e') directly, instead of the exposed C 'uint'.
-//
+//          - can carry the inner value ('ezb_bdb_comm_mode_e') directly, instead of the exposed C
+//            'uint'.
 #[derive(strum::FromRepr, Debug, Clone, Copy, PartialEq, Eq)]
-#[repr(u32)]    // as in 'ezb_bdb_comm_capability_e' (though actual value range is less)
+#[repr(u32)] // as in 'ezb_bdb_comm_capability_e' (though actual value range is less)
 pub enum BdbMode {
     Initialization = ezb_bdb_comm_mode_e::EZB_BDB_MODE_INITIALIZATION.0, // 1
-    #[cfg(false)]   // feature = "touchlink"
-    TouchlinkInitiator = ezb_bdb_comm_mode_e::EZB_BDB_MODE_TOUCHLINK_INITIATOR.0,   // 2
-    NetworkSteering   = ezb_bdb_comm_mode_e::EZB_BDB_MODE_NETWORK_STEERING.0,       // 4
-    NetworkFormation  = ezb_bdb_comm_mode_e::EZB_BDB_MODE_NETWORK_FORMATION.0,      // 8
-    FindingAndBinding = ezb_bdb_comm_mode_e::EZB_BDB_MODE_FINDING_N_BINDING.0,      // 16
-    #[cfg(false)]   // feature = "touchlink"
-    TouchlinkTarget   = ezb_bdb_comm_mode_e::EZB_BDB_MODE_TOUCHLINK_TARGET.0,       // 32
+    #[cfg(false)] // feature = "touchlink"
+    TouchlinkInitiator = ezb_bdb_comm_mode_e::EZB_BDB_MODE_TOUCHLINK_INITIATOR.0, // 2
+    NetworkSteering = ezb_bdb_comm_mode_e::EZB_BDB_MODE_NETWORK_STEERING.0, // 4
+    NetworkFormation = ezb_bdb_comm_mode_e::EZB_BDB_MODE_NETWORK_FORMATION.0, // 8
+    FindingAndBinding = ezb_bdb_comm_mode_e::EZB_BDB_MODE_FINDING_N_BINDING.0, // 16
+    #[cfg(false)] // feature = "touchlink"
+    TouchlinkTarget = ezb_bdb_comm_mode_e::EZB_BDB_MODE_TOUCHLINK_TARGET.0, // 32
 }
 
 impl Into<ezb_bdb_comm_mode_e> for BdbMode {
@@ -95,7 +103,7 @@ bitflags! {
 #[repr(u8)]
 pub enum ClusterRole {
     Server,
-    Client
+    Client,
 }
 
 #[allow(non_upper_case_globals)]
@@ -107,34 +115,7 @@ impl ClusterRole {
         match v {
             Self::CLUSTER_SERVER_u8 => Some(ClusterRole::Server),
             Self::CLUSTER_CLIENT_u8 => Some(ClusterRole::Client),
-            _ => None
+            _ => None,
         }
     }
 }
-
-/*** keep elsewhere! ;)
-/**
-* Helper for the types: allows input either as a const pointer, or a reference.
-*/
-pub(crate) trait AsPtrOrRef<'a, T> {
-    fn as_ref(self) -> Option<&'a T>;
-}
-
-// Lifetime is the scope where the returned reference is placed.
-impl<'a, T> AsPtrOrRef<'a, T> for *const T {
-    fn as_ref(self) -> Option<&'a T> {
-        if self.is_null() {
-            None
-        } else {
-            unsafe { self.as_ref() }
-        }
-    }
-}
-
-impl<'a,T> AsPtrOrRef<'a,T> for &'a T {
-    fn as_ref(self) -> Option<&'a T> {
-        Some(self)
-    }
-}
-***/
-

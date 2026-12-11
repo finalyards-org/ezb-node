@@ -43,6 +43,23 @@ debug = true
 strip = false
 opt-level = "s"
 
+# Lighter debug-info (or none) for large dependencies - aim is to save RAM in linking (not measured).
+#
+# 'line-tables-only':   file names and line numbers in case of a panic
+#
+[profile.release.package.esp-zigbee-lib]
+debug = "line-tables-only"
+
+[profile.release.package.esp-idf-hal]
+debug = "line-tables-only"  # or: false
+
+[profile.release.package.esp-idf-svc]
+debug = "line-tables-only"
+
+[profile.release.package.esp-idf-sys]
+debug = "line-tables-only"
+
+
 # Take latest/specific git versions.
 #
 # commit 7472157: support for 'espressif/w5500' component 2.x (not needed here, but crucial for a downstream project).

@@ -1,26 +1,24 @@
-
 use ezb_node_raw::{
-    ezb_zcl_attribute_s,
     //r ezb_zcl_attribute_s__bindgen_ty_1,
     ezb_zcl_attr_type_e,
     //RspVariableEntry,
     ezb_zcl_attr_type_t,
+    ezb_zcl_attribute_s,
 };
 
-use crate::{
-    AttrId,
-};
+use crate::AttrId;
 
 // ZCL attributes are defined by the protocol specification.
 // 'esp_zigbee_lib' has ~58 of them, in 'zcl_type.h'.
 //
-// We need a Rust-y (higher level) way of dealing with them than what the C 'esp_zigbee_lib'
-// has.
+// We need a Rust-y (higher level) way of dealing with them than what the C
+// 'esp_zigbee_lib' has.
 //
-// We _don't_ need to support all attributes, just the ones actually needed (at any given time). 🔅🔆
+// We _don't_ need to support all attributes, just the ones actually needed (at
+// any given time). 🔅🔆
 
-// NOTE: Done 'zcl_attr_{read|write|...}_resp.rs' since this file. Figure out the right way to present
-//      these. One day.
+// NOTE: Done 'zcl_attr_{read|write|...}_resp.rs' since this file. Figure out
+// the right way to present      these. One day.
 
 //pub struct ezb_zcl_attribute_s {
 //     ///< Attribute identifier.
@@ -31,44 +29,51 @@ use crate::{
 
 #[derive(Debug, Clone)]
 pub struct ZclAttr {
-    id: AttrId,    // standardized; dependent on the cluster
-    data: ZclValue
+    id: AttrId, // standardized; dependent on the cluster
+    data: ZclValue,
 }
 
 impl ZclAttr {
-    /// Attribute ID; its meaning depends on the cluster (e.g. 0x0020 = 'BatteryVoltage' in Power Configuration).
-    pub fn id(&self) -> AttrId { self.id }
-    pub fn value(&self) -> &ZclValue { &self.data }
+    /// Attribute ID; its meaning depends on the cluster (e.g. 0x0020 =
+    /// 'BatteryVoltage' in Power Configuration).
+    pub fn id(&self) -> AttrId {
+        self.id
+    }
+    pub fn value(&self) -> &ZclValue {
+        &self.data
+    }
 }
 
 impl ZclAttr {
     /**
-    * Convert input data to a rustified struct.
-    *
-    * @return None if there's a problem in the parsing (details are logged); Some when parsing was possible.
-    */
+     * Convert input data to a rustified struct.
+     *
+     * @return None if there's a problem in the parsing (details are
+     * logged); Some when parsing was possible.
+     */
     // tbd. likely need macros some day; see 'raw/bindings_iter_*.rs'
     pub(crate) fn parse(v: &ezb_zcl_attribute_s) -> Option<Self> {
-        let ezb_zcl_attribute_s {
-           id,
-           data
-        } = *v;
+        let ezb_zcl_attribute_s { id, data } = *v;
 
-        let o= Self{
+        let o = Self {
             id: AttrId(id),
-            data: ZclValue::parse(data.type_, data.value)?
+            data: ZclValue::parse(data.type_, data.value)?,
         };
         Some(o)
     }
 
     /**
-    * Alternative parsing.
-    */
+     * Alternative parsing.
+     */
     // tbd. A bit of a #cludge
-    pub(crate) fn parse2(attr_id: u16, attr_type: ezb_zcl_attr_type_t /*u8*/, attr_value: *const core::ffi::c_void) -> Option<Self> {
-        let o= Self{
+    pub(crate) fn parse2(
+        attr_id: u16,
+        attr_type: ezb_zcl_attr_type_t, /* u8 */
+        attr_value: *const core::ffi::c_void,
+    ) -> Option<Self> {
+        let o = Self {
             id: AttrId(attr_id),
-            data: ZclValue::parse(attr_type, attr_value)?
+            data: ZclValue::parse(attr_type, attr_value)?,
         };
         Some(o)
     }
@@ -80,7 +85,6 @@ pub enum ZclValue {
     // data.type_: u8
     // data.size: u16
     // data.value: {buffer of 'size' bytes}; untyped
-
     NoData,
     Data8(u8),
     Data16(u16),
@@ -92,22 +96,23 @@ pub enum ZclValue {
     //...
     //Eui64(IeeeAddr),
     //...
-
     ///< Invalid attribute type.
     Unk,
 }
 
 impl ZclValue {
-    // Note: size is not necessary (one caller doesn't have it, either): it can be deduced from the
-    //      type and '*value' (for Pascal strings).
+    // Note: size is not necessary (one caller doesn't have it, either): it can
+    // be deduced from the      type and '*value' (for Pascal strings).
     //
     fn parse(type_: u8, value: *const core::ffi::c_void) -> Option<Self> {
-
         // tbd. How are 'NoData' presented? Alternative is to return 'None'.
         if value.is_null() {
             if type_ != 0 {
                 // One could think this to occur, e.g. on an empty string?
-                log::warn!("Null pointer, but type not 'NO_DATA' (skipping): type: {}", type_);
+                log::warn!(
+                    "Null pointer, but type not 'NO_DATA' (skipping): type: {}",
+                    type_
+                );
                 return None;
             } else {
                 log::debug!("Null pointer, no data (type: {})", type_);
@@ -115,27 +120,29 @@ impl ZclValue {
             }
         }
 
-        // note: 'NonNull' is only implemented for '*mut'. It does not really matter for us.
+        // note: 'NonNull' is only implemented for '*mut'. It does not really
+        // matter for us.
         //
         let p = core::ptr::NonNull::new(value as *mut core::ffi::c_void).unwrap();
 
         let Some(tmp_e) = ezb_zcl_attr_type_e::parse(type_) else {
-            log::error!("[data error] ZCL value type NOT RECOGNIZED by 'esp_zigbee_lib'!: {}", type_);
+            log::error!(
+                "[data error] ZCL value type NOT RECOGNIZED by 'esp_zigbee_lib'!: {}",
+                type_
+            );
             return None;
         };
 
         #[allow(non_camel_case_types)]
-        type e = ezb_zcl_attr_type_e;   // trick to enforce 'match' cases are enums (not catches)
+        type e = ezb_zcl_attr_type_e; // trick to enforce 'match' cases are enums (not catches)
         let happy_x = match tmp_e {
             e::EZB_ZCL_ATTR_TYPE_NO_DATA => Self::NoData,
-            e::EZB_ZCL_ATTR_TYPE_DATA8 => Self::Data8( read_ptr::<u8>(p) ),
-            e::EZB_ZCL_ATTR_TYPE_DATA16 => Self::Data16( read_ptr::<u16>(p) ),
-            e::EZB_ZCL_ATTR_TYPE_MAP16 => Self::Map16( read_ptr::<u16>(p) ),
-            e::EZB_ZCL_ATTR_TYPE_UINT8 => Self::U8( read_ptr::<u8>(p) ),
-            e::EZB_ZCL_ATTR_TYPE_UINT16 => Self::U16( read_ptr::<u16>(p) ),
-            e::EZB_ZCL_ATTR_TYPE_STRING => {
-                Self::String( read_pascal_string(p) )
-            },
+            e::EZB_ZCL_ATTR_TYPE_DATA8 => Self::Data8(read_ptr::<u8>(p)),
+            e::EZB_ZCL_ATTR_TYPE_DATA16 => Self::Data16(read_ptr::<u16>(p)),
+            e::EZB_ZCL_ATTR_TYPE_MAP16 => Self::Map16(read_ptr::<u16>(p)),
+            e::EZB_ZCL_ATTR_TYPE_UINT8 => Self::U8(read_ptr::<u8>(p)),
+            e::EZB_ZCL_ATTR_TYPE_UINT16 => Self::U16(read_ptr::<u16>(p)),
+            e::EZB_ZCL_ATTR_TYPE_STRING => Self::String(read_pascal_string(p)),
 
             //    EZB_ZCL_ATTR_TYPE_DATA8        = 0x08U, /*!< 8-bit data. */
             //     EZB_ZCL_ATTR_TYPE_DATA16       = 0x09U, /*!< 16-bit data. */
@@ -195,7 +202,8 @@ impl ZclValue {
             //     EZB_ZCL_ATTR_TYPE_KEY128       = 0xf1U, /*!< 128-bit security key. */
             //     EZB_ZCL_ATTR_TYPE_INTERNAL     = 0xfeU, /*!< Internal attribute type */
 
-            // note: not sure if this would ever occur in data. Likely it's there so we can internally use such.
+            // note: not sure if this would ever occur in data. Likely it's there so we can
+            // internally use such.
             e::EZB_ZCL_ATTR_TYPE_UNK => Self::Unk,
 
             x => {
@@ -209,16 +217,21 @@ impl ZclValue {
 
 // Read the ZCL value.
 //
-// This clones the value; those are normally short and it's useful anyhow for passing the value further.
+// This clones the value; those are normally short and it's useful anyhow for
+// passing the value further.
 //
-fn read_ptr<T>(p: core::ptr::NonNull<core::ffi::c_void> /*r, size: u16*/) -> T {
-
-    // Validate the 'size' field matches. Note: NEVER PANIC based on input fields.
+fn read_ptr<T>(p: core::ptr::NonNull<core::ffi::c_void> /* r, size: u16 */) -> T {
+    // Validate the 'size' field matches. Note: NEVER PANIC based on input
+    // fields.
     #[cfg(false)] //R
     {
         const EXPECTED_SZ: usize = mem::size_of::<T>();
         if size as usize != EXPECTED_SZ {
-            log::error!("ZCL data fault: size does not match expectation by the type: {} != {}", size, EXPECTED_SZ);
+            log::error!(
+                "ZCL data fault: size does not match expectation by the type: {} != {}",
+                size,
+                EXPECTED_SZ
+            );
             return None;
         }
     }
@@ -229,15 +242,16 @@ fn read_ptr<T>(p: core::ptr::NonNull<core::ffi::c_void> /*r, size: u16*/) -> T {
 }
 
 /**
-* Incoming Pascal strings.
-*/
-// Implementation: It's more suitable to do this here, than in 'crate::utils::PascalString'. We just want a straight
-//      down '*const u8' -> 'String' conversion, whereas 'PascalString' is about storing the bytes.
+ * Incoming Pascal strings.
+ */
+// Implementation: It's more suitable to do this here, than in
+// 'crate::utils::PascalString'. We just want a straight      down '*const u8'
+// -> 'String' conversion, whereas 'PascalString' is about storing the bytes.
 //
 fn read_pascal_string(p: core::ptr::NonNull<core::ffi::c_void>) -> String {
     let p = p.as_ptr() as *const u8;
 
-    let len: u8 = unsafe { core::ptr::read_unaligned(p) };  // Pascal string: [0] is length
+    let len: u8 = unsafe { core::ptr::read_unaligned(p) }; // Pascal string: [0] is length
 
     if len == 0 {
         String::new()

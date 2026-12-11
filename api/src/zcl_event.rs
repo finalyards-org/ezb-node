@@ -1,16 +1,27 @@
-
 use core::{
     fmt,
     ptr::NonNull,
 };
 
-use ezb_node_raw::{ezb_zcl_core_action_callback_id_e, ezb_zcl_set_attr_value_message_t, ezb_zcl_cmd_default_rsp_message_t, ezb_zcl_message_info_s, ezb_zcl_cmd_read_attr_rsp_message_t, ezb_zcl_cmd_write_attr_rsp_message_t, ezb_zcl_cmd_report_attr_message_t, ezb_zcl_cmd_config_report_rsp_message_t, ezb_zcl_ias_zone_enroll_req_message_s, ezb_zcl_ias_zone_status_change_notif_message_s, ConfigReportRspVariableEntry};
+use ezb_node_raw::{
+    ConfigReportRspVariableEntry,
+    ezb_zcl_cmd_config_report_rsp_message_t,
+    ezb_zcl_cmd_default_rsp_message_t,
+    ezb_zcl_cmd_read_attr_rsp_message_t,
+    ezb_zcl_cmd_report_attr_message_t,
+    ezb_zcl_cmd_write_attr_rsp_message_t,
+    ezb_zcl_core_action_callback_id_e,
+    ezb_zcl_ias_zone_enroll_req_message_s,
+    ezb_zcl_ias_zone_status_change_notif_message_s,
+    ezb_zcl_message_info_s,
+    ezb_zcl_set_attr_value_message_t,
+};
 
 use crate::types::{
     AttrId,
+    ClusterId,
     ClusterRole,
     CommandHeader,
-    ClusterId,
     ZclAttr,
     ZclAttrReadResp,
     ZclAttrWriteResp,
@@ -18,42 +29,59 @@ use crate::types::{
 };
 
 /**
-* Enumeration of Zigbee Cluster Library (ZCL) "core action callback identifiers" (C term) and their data.
-*
-* These structs are used for the successful events.
-*/
+ * Enumeration of Zigbee Cluster Library (ZCL) "core action callback
+ * identifiers" (C term) and their data.
+ *
+ * These structs are used for the successful events.
+ */
 #[derive(Debug, Clone)]
 pub enum ZclEvent {
-    // Note: Below, the author has edited the 'raw' level doc-comments, to e.g. remove "callback", "identifier" technical
-    //      terms.
-
+    // Note: Below, the author has edited the 'raw' level doc-comments, to e.g. remove "callback",
+    // "identifier" technical      terms.
     /// Triggered when an application-related attribute is changed.
     // ezb_zcl_set_attr_value_message_s
-    SetAttrValue{ info: CommonInfo, attr: ZclAttr },
+    SetAttrValue { info: CommonInfo, attr: ZclAttr },
 
     /// A ZCL general ReadAttribute response is received.
     // ezb_zcl_cmd_read_attr_rsp_message_s
-    ReadAttrResp{ info: CommonInfo, header: CommandHeader, variables: Vec<ZclAttrReadResp> },
+    ReadAttrResp {
+        info: CommonInfo,
+        header: CommandHeader,
+        variables: Vec<ZclAttrReadResp>,
+    },
 
     /// A ZCL general WriteAttribute response is received.
     // ezb_zcl_cmd_write_attr_rsp_message_s
-    WriteAttrResp{ info: CommonInfo, header: CommandHeader, variables: Vec<ZclAttrWriteResp> },
+    WriteAttrResp {
+        info: CommonInfo,
+        header: CommandHeader,
+        variables: Vec<ZclAttrWriteResp>,
+    },
 
     /// A ZCL general ConfigureReporting response is received.
     ///
     /// 'failures' is empty if all the records were configured successfully.
     // ezb_zcl_cmd_config_report_rsp_message_s
-    ConfigReportResp{ info: CommonInfo, header: CommandHeader, failures: Vec<(AttrId, ZclError)> },
+    ConfigReportResp {
+        info: CommonInfo,
+        header: CommandHeader,
+        failures: Vec<(AttrId, ZclError)>,
+    },
 
     /// A ZCL general ReadReportingConfiguration response is received.
     // ezb_zcl_cmd_read_report_config_rsp_message_s
     #[cfg(false)]
     ReadReportConfigResp(HeaderAndVariables),
 
-    /// A ZCL General ReportAttribute command is received; i.e. a remote device reports attribute values
-    /// (e.g. battery level), either based on configured reporting or by its own (vendor) default.
+    /// A ZCL General ReportAttribute command is received; i.e. a remote device
+    /// reports attribute values (e.g. battery level), either based on
+    /// configured reporting or by its own (vendor) default.
     // ezb_zcl_cmd_report_attr_message_s
-    ReportAttr{ info: CommonInfo, header: CommandHeader, variables: Vec<ZclAttr> },
+    ReportAttr {
+        info: CommonInfo,
+        header: CommandHeader,
+        variables: Vec<ZclAttr>,
+    },
 
     /// A ZCL general DiscoverAttributes response is received.
     // ezb_zcl_cmd_discover_attributes_rsp_message_s
@@ -67,18 +95,25 @@ pub enum ZclEvent {
 
     /// A ZCL general DefaultResponse response is received.
     ///
-    /// @note 'cmd_id' is the command id, within the cluster, of the original request. E.g. 0x01 for *On* in
-    ///         an On/Off cluster.
-    ///
+    /// @note 'cmd_id' is the command id, within the cluster, of the original
+    /// request. E.g. 0x01 for *On* in         an On/Off cluster.
     // ezb_zcl_cmd_default_rsp_message_s
-    DefaultResp{ info: CommonInfo, header: CommandHeader, cmd_id: u8, err: Option<ZclError> },
+    DefaultResp {
+        info: CommonInfo,
+        header: CommandHeader,
+        cmd_id: u8,
+        err: Option<ZclError>,
+    },
 
-    /// An IAS Zone "Zone Enroll Request" command is received (from a zone device, e.g. a door sensor).
+    /// An IAS Zone "Zone Enroll Request" command is received (from a zone
+    /// device, e.g. a door sensor).
     ///
-    /// @note The stack does not reply on our behalf: the application is expected to send an Enroll Response.
-    ///
+    /// @note The stack does not reply on our behalf: the application is
+    /// expected to send an Enroll Response.
     // ezb_zcl_ias_zone_enroll_req_message_s
-    IasZoneEnrollReq{ info: CommonInfo, header: CommandHeader,
+    IasZoneEnrollReq {
+        info: CommonInfo,
+        header: CommandHeader,
         /// 0x0015: contact switch (door/window)
         zone_type: u16,
         /// 0x105e: Schneider Electric
@@ -87,11 +122,13 @@ pub enum ZclEvent {
 
     /// An IAS Zone "Zone Status Change Notification" command is received.
     // ezb_zcl_ias_zone_status_change_notif_message_s
-    IasZoneStatusChangeNotif{ info: CommonInfo, header: CommandHeader,
-        zone_status: u16,   // bit mask; bit 0 = "alarm1" (e.g. door open)
+    IasZoneStatusChangeNotif {
+        info: CommonInfo,
+        header: CommandHeader,
+        zone_status: u16, // bit mask; bit 0 = "alarm1" (e.g. door open)
         extended_status: u8,
         zone_id: u8,
-        delay: u16,         // quarter-seconds
+        delay: u16, // quarter-seconds
     },
 
     // Note: enum numbers below are from 2.0.x; they ARE NOT THE SAME in 2.1.0 any more.
@@ -337,34 +374,39 @@ pub enum ZclEvent {
     /// see @ref ezb_zcl_touchlink_get_ep_list_rsp_message_s.
     EZB_ZCL_CORE_TOUCHLINK_GET_ENDPOINT_LIST_RSP_CB_ID = 82,
     ***/
-
     /// The end of the ZCL core action events.
     // tbd. not sure when this actually happens. @claude - any know-how abnout it?
     End,
 }
-
 
 /// Reason why a C-side ZCL core action could not be turned into a 'ZclEvent'.
 #[derive(Debug)]
 pub(crate) enum ZclParseError {
     /// The action is not (yet) supported by us.
     Unsupported,
-    /// The action is supported, but its data was not as expected (null pointer, unknown enum value, ...).
+    /// The action is supported, but its data was not as expected (null pointer,
+    /// unknown enum value, ...).
     Malformed,
 }
 
 impl ZclEvent {
     /**
-    * Convert from C level to Rust so that type and message are self-contained.
-    */
-    // @note 'vp' is 'mut' though we don't change it. 'NotNull' needs it that way, but this also allows us to (later)
-    //      write to '.out' field if that ever becomes necessary (that write would need to be synchronous).
+     * Convert from C level to Rust so that type and message are
+     * self-contained.
+     */
+    // @note 'vp' is 'mut' though we don't change it. 'NotNull' needs it that
+    // way, but this also allows us to (later)      write to '.out' field if
+    // that ever becomes necessary (that write would need to be synchronous).
     //
-    pub(crate) fn parse(e: ezb_zcl_core_action_callback_id_e, vp: *mut ::core::ffi::c_void) -> Result<Self, ZclParseError> {
+    pub(crate) fn parse(
+        e: ezb_zcl_core_action_callback_id_e,
+        vp: *mut ::core::ffi::c_void,
+    ) -> Result<Self, ZclParseError> {
         use ZclParseError::*;
         use ezb_zcl_core_action_callback_id_e::*;
 
-        // In C samples, the pointer is checked against 'null', and the callback returned from if it is.
+        // In C samples, the pointer is checked against 'null', and the callback
+        // returned from if it is.
         let Some(p) = NonNull::new(vp) else {
             return Err(Malformed);
         };
@@ -373,31 +415,35 @@ impl ZclEvent {
             EZB_ZCL_CORE_SET_ATTR_VALUE_CB_ID => {
                 let msg = get_msg::<ezb_zcl_set_attr_value_message_t>(p);
 
-                Self::SetAttrValue{
+                Self::SetAttrValue {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
-                    attr: ZclAttr::parse(&msg.in_.attribute).ok_or(Malformed)?
+                    attr: ZclAttr::parse(&msg.in_.attribute).ok_or(Malformed)?,
                 }
-            },
+            }
 
             EZB_ZCL_CORE_READ_ATTR_RSP_CB_ID => {
                 let msg = get_msg::<ezb_zcl_cmd_read_attr_rsp_message_t>(p);
 
-                Self::ReadAttrResp{
+                Self::ReadAttrResp {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
                     header: CommandHeader::parse(msg.in_.header).ok_or(Malformed)?,
-                    variables: ZclAttrReadResp::parse_list( unsafe{ msg.in_.variables.as_ref() }.ok_or(Malformed)? ).ok_or(Malformed)?
-                        // { attr_id, status, attr_type, attr_value, next }
+                    variables: ZclAttrReadResp::parse_list(
+                        unsafe { msg.in_.variables.as_ref() }.ok_or(Malformed)?,
+                    )
+                    .ok_or(Malformed)?, // { attr_id, status, attr_type, attr_value, next }
                 }
-            },
+            }
 
             EZB_ZCL_CORE_WRITE_ATTR_RSP_CB_ID => {
                 let msg = get_msg::<ezb_zcl_cmd_write_attr_rsp_message_t>(p);
 
-                Self::WriteAttrResp{
+                Self::WriteAttrResp {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
                     header: CommandHeader::parse(msg.in_.header).ok_or(Malformed)?,
-                    variables: ZclAttrWriteResp::parse_list( unsafe{ msg.in_.variables.as_ref() }.ok_or(Malformed)? ).ok_or(Malformed)?
-                        // { status, attr_id, next }
+                    variables: ZclAttrWriteResp::parse_list(
+                        unsafe { msg.in_.variables.as_ref() }.ok_or(Malformed)?,
+                    )
+                    .ok_or(Malformed)?, // { status, attr_id, next }
                 }
             }
 
@@ -413,13 +459,17 @@ impl ZclEvent {
                 // All success: one entry, with SUCCESS status.
                 // Otherwise, each failure is listed.
                 //
-                // Note: Anything other than that is reported as a malformed message.
+                // Note: Anything other than that is reported as a malformed
+                // message.
                 //
-                let first = unsafe{ msg.in_.variables.as_ref() }
-                    .ok_or(Malformed)?;
+                let first = unsafe { msg.in_.variables.as_ref() }.ok_or(Malformed)?;
 
-                let (success, fails): (Vec<ConfigReportRspVariableEntry>, Vec<ConfigReportRspVariableEntry>) = {
-                    first.iter()
+                let (success, fails): (
+                    Vec<ConfigReportRspVariableEntry>,
+                    Vec<ConfigReportRspVariableEntry>,
+                ) = {
+                    first
+                        .iter()
                         .partition(|x| matches!(x, ConfigReportRspVariableEntry::Success))
                 };
 
@@ -434,86 +484,95 @@ impl ZclEvent {
                     //  - one success, but also fails?
                 }
 
-                let failures: Vec<(AttrId, ZclError)> = fails.into_iter().map(|x| {
-                    match x {
-                        ConfigReportRspVariableEntry::Success => unreachable!(),
-                        ConfigReportRspVariableEntry::Failure{attr_id, status} => {
-                            let status = ZclError::parse_tolerant(status) .unwrap();    // never a success ('None')
-                            (AttrId(attr_id), status)
+                let failures: Vec<(AttrId, ZclError)> = fails
+                    .into_iter()
+                    .map(|x| {
+                        match x {
+                            ConfigReportRspVariableEntry::Success => unreachable!(),
+                            ConfigReportRspVariableEntry::Failure { attr_id, status } => {
+                                let status = ZclError::parse_tolerant(status).unwrap(); // never a success ('None')
+                                (AttrId(attr_id), status)
+                            }
                         }
-                    }
-                }).collect();
+                    })
+                    .collect();
 
-                Self::ConfigReportResp{
+                Self::ConfigReportResp {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
                     header: CommandHeader::parse(msg.in_.header).ok_or(Malformed)?,
-                    failures
+                    failures,
                 }
-            },
+            }
 
             EZB_ZCL_CORE_REPORT_ATTR_CB_ID => {
                 let msg = get_msg::<ezb_zcl_cmd_report_attr_message_t>(p);
 
                 // Empty list (null) is not an error, as such.
-                let variables = match unsafe{ msg.in_.variables.as_ref() } {
+                let variables = match unsafe { msg.in_.variables.as_ref() } {
                     None => Vec::new(),
-                    Some(first) => first.iter()
+                    Some(first) => first
+                        .iter()
                         .map(|x| ZclAttr::parse2(x.attr_id, x.attr_type, x.attr_value))
-                        .collect::<Option<Vec<_>>>()    // any entry failing to parse fails the whole list
-                        .ok_or(Malformed)?
+                        .collect::<Option<Vec<_>>>() // any entry failing to parse fails the whole list
+                        .ok_or(Malformed)?,
                 };
 
-                Self::ReportAttr{
+                Self::ReportAttr {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
                     header: CommandHeader::parse(msg.in_.header).ok_or(Malformed)?,
-                    variables
+                    variables,
                 }
-            },
+            }
 
             // ...
-
             EZB_ZCL_CORE_DEFAULT_RSP_CB_ID => {
                 let msg = get_msg::<ezb_zcl_cmd_default_rsp_message_t>(p);
-                    //typedef struct ezb_zcl_cmd_default_rsp_message_s {
-                    //     ezb_zcl_message_info_t info; /*!< Common information about the received response. See @ref ezb_zcl_message_info_s. */
-                    //     struct {
-                    //         const ezb_zcl_cmd_hdr_t *header;      /*!< ZCL command header information. See @ref ezb_zcl_cmd_hdr_s. */
-                    //         uint8_t                  rsp_to_cmd;  /*!< Command ID (0x00-0xFF) to which this is a response. */
-                    //         uint8_t                  status_code; /*!< Status code of the response. See @ref ezb_zcl_status_t. */
-                    //     } in;                                     /*!< Input data from the received default response. */
-                    // } ezb_zcl_cmd_default_rsp_message_t;
+                //typedef struct ezb_zcl_cmd_default_rsp_message_s {
+                //     ezb_zcl_message_info_t info; /*!< Common information
+                // about the received response. See @ref ezb_zcl_message_info_s.
+                // */     struct {
+                //         const ezb_zcl_cmd_hdr_t *header;      /*!< ZCL
+                // command header information. See @ref ezb_zcl_cmd_hdr_s. */
+                //         uint8_t                  rsp_to_cmd;  /*!< Command ID
+                // (0x00-0xFF) to which this is a response. */
+                //         uint8_t                  status_code; /*!< Status
+                // code of the response. See @ref ezb_zcl_status_t. */
+                //     } in;                                     /*!< Input data
+                // from the received default response. */
+                // } ezb_zcl_cmd_default_rsp_message_t;
 
-                Self::DefaultResp{
+                Self::DefaultResp {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
                     header: CommandHeader::parse(msg.in_.header).ok_or(Malformed)?,
                     cmd_id: msg.in_.rsp_to_cmd,
-                    err: ZclError::parse(msg.in_.status_code).ok_or(Malformed)?
+                    err: ZclError::parse(msg.in_.status_code).ok_or(Malformed)?,
                 }
-            },
+            }
 
             // ...
 
             //
-            EZB_ZCL_CORE_CB_ID_END => { // 83
+            EZB_ZCL_CORE_CB_ID_END => {
+                // 83
                 Self::End
-            },
+            }
             EZB_ZCL_CORE_IAS_ZONE_ENROLL_CB_ID => {
                 let msg = get_msg::<ezb_zcl_ias_zone_enroll_req_message_s>(p);
                 let pl = msg.in_.payload;
 
-                Self::IasZoneEnrollReq{
+                Self::IasZoneEnrollReq {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
                     header: CommandHeader::parse(msg.in_.header).ok_or(Malformed)?,
                     zone_type: pl.zone_type,
                     manuf_code: pl.manuf_code,
                 }
-            },
+            }
 
             EZB_ZCL_CORE_IAS_ZONE_STATUS_CHANGE_NOTIF_CB_ID => {
                 let msg = get_msg::<ezb_zcl_ias_zone_status_change_notif_message_s>(p);
                 let pl = msg.in_.payload;
 
-                Self::IasZoneStatusChangeNotif{
+                Self::IasZoneStatusChangeNotif {
                     info: CommonInfo::parse(&msg.info).ok_or(Malformed)?,
                     header: CommandHeader::parse(msg.in_.header).ok_or(Malformed)?,
                     zone_status: pl.zone_status,
@@ -521,7 +580,7 @@ impl ZclEvent {
                     zone_id: pl.zone_id,
                     delay: pl.delay,
                 }
-            },
+            }
 
             _ => {
                 return Err(Unsupported);
@@ -532,8 +591,9 @@ impl ZclEvent {
 }
 
 /* Define 'Display' but use '{:?}' internally.
-* - enough for debug needs, and takes care that caller does not need to use '{:?}'
-*/
+ * - enough for debug needs, and takes care that caller does not need to use
+ *   '{:?}'
+ */
 impl fmt::Display for ZclEvent {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{:?}", self)
@@ -541,8 +601,8 @@ impl fmt::Display for ZclEvent {
 }
 
 /**
-* Carrier of the '.info' fields - common to all ZCL Core events.
-*/
+ * Carrier of the '.info' fields - common to all ZCL Core events.
+ */
 #[derive(Debug, Clone)]
 pub struct CommonInfo {
     #[allow(non_snake_case)]
@@ -558,108 +618,114 @@ pub struct CommonInfo {
 
 impl CommonInfo {
     fn parse(v: &ezb_zcl_message_info_s) -> Option<Self> {
-        let ezb_zcl_message_info_s{
-            status, dst_ep, cluster_id, cluster_role
+        let ezb_zcl_message_info_s {
+            status,
+            dst_ep,
+            cluster_id,
+            cluster_role,
         } = *v;
 
-        Some( Self {
+        Some(Self {
             err: ZclError::parse(status)?,
             dst_ep,
             cluster_id: ClusterId::parse(cluster_id)?,
-            cluster_role: ClusterRole::parse(cluster_role)?
+            cluster_role: ClusterRole::parse(cluster_role)?,
         })
     }
 }
 
-
-#[cfg(false)]   // #later
+#[cfg(false)] // #later
 /**
-* Message for 'ReadAttrResp'
-*/
+ * Message for 'ReadAttrResp'
+ */
 //typedef struct ezb_zcl_cmd_read_attr_rsp_message_s {
-//     ezb_zcl_message_info_t info; /*!< Common information about the received message.
-//                                           See @ref ezb_zcl_message_info_s. */
-//     struct {
-//         const ezb_zcl_cmd_hdr_t *header;             /*!< ZCL command header information.
-//                                                           See @ref ezb_zcl_cmd_hdr_s. */
-//         ezb_zcl_read_attr_rsp_variable_t *variables; /*!< Linked list of attribute response variables.
-//                                                            Each variable contains one attribute's read result. */
-//     } in;                                            /*!< Input data from the received response. */
-//     struct {
-//         ezb_zcl_status_t result; /*!< Status of processing in application. Set this to indicate how the application processed
-//                                     the response. */
-//     } out;                       /*!< Output data to be returned to the ZCL stack. */
-// } ezb_zcl_cmd_read_attr_rsp_message_t;
+//     ezb_zcl_message_info_t info; /*!< Common information about the received
+// message.                                           See @ref
+// ezb_zcl_message_info_s. */     struct {
+//         const ezb_zcl_cmd_hdr_t *header;             /*!< ZCL command header
+// information.                                                           See
+// @ref ezb_zcl_cmd_hdr_s. */         ezb_zcl_read_attr_rsp_variable_t
+// *variables; /*!< Linked list of attribute response variables.                
+// Each variable contains one attribute's read result. */     } in;
+// /*!< Input data from the received response. */     struct {
+//         ezb_zcl_status_t result; /*!< Status of processing in application.
+// Set this to indicate how the application processed                           
+// the response. */     } out;                       /*!< Output data to be
+// returned to the ZCL stack. */ } ezb_zcl_cmd_read_attr_rsp_message_t;
 struct ReadAttrRespM {
     r#in_x: ReadAttrRespM_In,
-    st: Option<OutStatus>
+    st: Option<OutStatus>,
 }
 
-#[cfg(false)]   // #later
+#[cfg(false)] // #later
 #[allow(non_camel_case_types)]
 struct ReadAttrRespM_In;
 
-#[cfg(false)]   // #later
+#[cfg(false)] // #later
 impl From<&ezb_zcl_set_attr_value_message_t> for ReadAttrRespM {
     fn from(v: &ezb_zcl_set_attr_value_message_t) -> Self {
         Self {
             in_x: ReadAttrRespM_In,
-            st: OutStatus::from_try(v.out.result)
+            st: OutStatus::from_try(v.out.result),
         }
     }
 }
 
 /**
-* Message for 'WriteAttrResp'
-*/
-#[cfg(false)]   // #later
+ * Message for 'WriteAttrResp'
+ */
+#[cfg(false)] // #later
 //typedef struct ezb_zcl_cmd_write_attr_rsp_message_s {
-//     ezb_zcl_message_info_t info; /*!< Common information about the received response. See @ref ezb_zcl_message_info_s. */
-//     struct {
-//         const ezb_zcl_cmd_hdr_t *header; /*!< ZCL command header information. See @ref ezb_zcl_cmd_hdr_s. */
-//         ezb_zcl_write_attr_rsp_variable_t
-//             *variables; /*!< Linked list of write response variables. Each variable contains one attribute's write result. */
-//     } in;               /*!< Input data from the received response. */
-//     struct {
-//         ezb_zcl_status_t result; /*!< Status of processing in application. Set this to indicate how the application processed
-//                                     the response. */
-//     } out;                       /*!< Output data to be returned to the ZCL stack. */
-// } ezb_zcl_cmd_write_attr_rsp_message_t;
+//     ezb_zcl_message_info_t info; /*!< Common information about the received
+// response. See @ref ezb_zcl_message_info_s. */     struct {
+//         const ezb_zcl_cmd_hdr_t *header; /*!< ZCL command header information.
+// See @ref ezb_zcl_cmd_hdr_s. */         ezb_zcl_write_attr_rsp_variable_t
+//             *variables; /*!< Linked list of write response variables. Each
+// variable contains one attribute's write result. */     } in;
+// /*!< Input data from the received response. */     struct {
+//         ezb_zcl_status_t result; /*!< Status of processing in application.
+// Set this to indicate how the application processed                           
+// the response. */     } out;                       /*!< Output data to be
+// returned to the ZCL stack. */ } ezb_zcl_cmd_write_attr_rsp_message_t;
 struct WriteAttrRespM {
     r#in: WriteAttrRespM_In,
 }
 
 /**
-* Message for 'ConfigReportResp'
-*/
-#[cfg(false)]   // #later
+ * Message for 'ConfigReportResp'
+ */
+#[cfg(false)] // #later
 //typedef struct ezb_zcl_cmd_config_report_rsp_message_s {
-//     ezb_zcl_message_info_t info; /*!< Common information about the received response. See @ref ezb_zcl_message_info_s. */
-//     struct {
-//         const ezb_zcl_cmd_hdr_t              *header;    /*!< ZCL command header information. See @ref ezb_zcl_cmd_hdr_s. */
-//         ezb_zcl_config_report_rsp_variable_t *variables; /*!< Linked list of configure report response variables. Each variable
-//                                                              contains one attribute's configuration result. */
-//     } in;                                                /*!< Input data from the received response. */
-//     struct {
-//         ezb_zcl_status_t result; /*!< Status of processing in application. Set this to indicate how the application processed
-//                                     the response. */
-//     } out;                       /*!< Output data to be returned to the ZCL stack. */
-// } ezb_zcl_cmd_config_report_rsp_message_t;
+//     ezb_zcl_message_info_t info; /*!< Common information about the received
+// response. See @ref ezb_zcl_message_info_s. */     struct {
+//         const ezb_zcl_cmd_hdr_t              *header;    /*!< ZCL command
+// header information. See @ref ezb_zcl_cmd_hdr_s. */
+//         ezb_zcl_config_report_rsp_variable_t *variables; /*!< Linked list of
+// configure report response variables. Each variable                           
+// contains one attribute's configuration result. */     } in;
+// /*!< Input data from the received response. */     struct {
+//         ezb_zcl_status_t result; /*!< Status of processing in application.
+// Set this to indicate how the application processed                           
+// the response. */     } out;                       /*!< Output data to be
+// returned to the ZCL stack. */ } ezb_zcl_cmd_config_report_rsp_message_t;
 struct ConfigReportRespM {
     r#in: InHeaderAndVars,
-    st: Option<OutStatus>
+    st: Option<OutStatus>,
 }
 
 /**
-* Re-interpret a void pointer as a message of a certain type.
-*
-* @note #safety:
-*       'esp_zigbee_lib' (2.0.1) uses '#[repr(packed)]' for the 'ezb_eui64_s' type (IEEE / Extended PAN addresses).
-*       You CAN use this function with messages that contain such an address. Just DO NOT USE that resulting reference
-*       to it. Instead, value-read the IEEE field with 'core::ptr::read_unaligned()'.
-*
-*       Alternatively, we can make this function return 'T' (by value), and use '::read_unaligned'.
-*/
+ * Re-interpret a void pointer as a message of a certain type.
+ *
+ * @note #safety:
+ *       'esp_zigbee_lib' (2.0.1) uses '#[repr(packed)]' for the
+ * 'ezb_eui64_s' type (IEEE / Extended PAN addresses).       You CAN use
+ * this function with messages that contain such an address. Just DO NOT USE
+ * that resulting reference       to it. Instead, value-read the IEEE field
+ * with 'core::ptr::read_unaligned()'.
+ *
+ *       Alternatively, we can make this function return 'T' (by value), and
+ * use '::read_unaligned'.
+ */
 fn get_msg<'a, T>(vp: core::ptr::NonNull<core::ffi::c_void>) -> &'a T {
     let typed_ptr = vp.as_ptr() as *const T;
     unsafe { &*typed_ptr }
