@@ -74,8 +74,8 @@ jobs:
 
       - name: Build 'api' (all feature sets)
         working-directory: api
-        run: just build-all
+        run: just ci
 
       - name: Build demos (light, switch, door)
         working-directory: apps
-        run: just lb sb db
+        run: just ci

@@ -7,6 +7,9 @@ default:
 # This is only for commentary purposes.
 nightly := ""
 
+# Cargo verbosity. CI overrides this with 'just verbose= ...'.
+verbose := "-vv"
+
 alias ba:= build-all
 alias bc:= build-coordinator
 alias br:= build-router
@@ -25,11 +28,11 @@ build-all: \
 
 # All features on
 build-coordinator:
-	cargo {{nightly}} build --release -vv \
+	cargo {{nightly}} build --release {{verbose}} \
 		--features coordinator,_dt_all,_remote_all
 
 build-router:
-	cargo {{nightly}} build --release -vv \
+	cargo {{nightly}} build --release {{verbose}} \
 		--features router,_dt_all,_remote_all
 
 # '*-min': build-only, with no endpoints.
@@ -37,9 +40,14 @@ build-router:
 #			avoid supporting such build-only testing outside of this create.
 #
 build-coordinator-min:
-	cargo {{nightly}} build --release -vv \
+	cargo {{nightly}} build --release {{verbose}} \
 		--features coordinator,_dt_dummy
 
 build-router-min:
-	cargo {{nightly}} build --release -vv \
+	cargo {{nightly}} build --release {{verbose}} \
 		--features router,_dt_dummy
+
+#---
+# CI: all builds, without verbose output
+ci:
+	{{just_executable()}} verbose= build-all

@@ -17,6 +17,8 @@
 #
 set -euo pipefail
 
+command -v jq >/dev/null || { echo >&2 "ERROR: 'jq' not found. Please install it (e.g. 'sudo apt install jq')."; exit 2; }
+
 ONLY_OUT=false
 if [[ "${1:-}" == --out-dir ]]; then ONLY_OUT=true; shift; fi
 
