@@ -58,7 +58,7 @@ The `Max` value is the defining one. You will now get battery reports without wa
 **Steps:**
 
 1. `just dr`
-2. Wait for "Network is now open for pairing". 
+2. Wait for "Network ... is open for 180 seconds". 
 3. Triple press the sensor's button. => 🟧 🟧 🟧
 
 **Expected, log output:**

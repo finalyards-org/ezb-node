@@ -1,0 +1,82 @@
+#
+# .github/workflows/build.yml
+#
+# Checks that the project builds (all 'api' feature sets, and the demos). No device; no flashing.
+#
+name: build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+      # also warms up the caches; PRs can restore caches created on 'main'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# tbd. Try these; comment what they do..
+#env:
+#  CARGO_TERM_COLOR: always
+#  RUST_LOG: warn
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+      # the first (uncached) run downloads and builds ESP-IDF
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # tbd. Started from a default list; tune based on the first runs.
+      - name: Install system packages
+        run: |
+          sudo apt update
+          sudo apt install -y --no-install-recommends \
+            git make cmake ninja-build \
+            python3 python3-venv python3-pip \
+            clang libclang-dev \
+            curl pkg-config
+
+      # 'just':        Justfiles
+      # 'ldproxy':     linker (see '.cargo/config.espidf.toml')
+      # 'bindgen-cli': used by 'raw/Makefile'
+      - name: Install cargo tools
+        uses: taiki-e/install-action@v2
+        with:
+          tool: just,ldproxy,bindgen-cli
+
+      # Installs the toolchain pinned in 'rust-toolchain.toml'.
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install
+          rustup show
+
+      # ESP-IDF and its tools ('ESP_IDF_TOOLS_INSTALL_DIR = "global"'). The ESP-IDF version and components are
+      # in '.cargo/config.espidf.toml'.
+      - name: Cache ESP-IDF
+        uses: actions/cache@v4
+        with:
+          path: ~/.espressif
+          key: espressif-${{ runner.os }}-${{ hashFiles('.cargo/config.espidf.toml') }}
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            cargo-${{ runner.os }}-
+
+      - name: Build 'api' (all feature sets)
+        working-directory: api
+        run: just build-all
+
+      - name: Build demos (light, switch, door)
+        working-directory: apps
+        run: just lb sb db

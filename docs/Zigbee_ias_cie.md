@@ -118,7 +118,8 @@ mac_address = "4030 59FF FE9E 7D3D"
 install_code = "964B B40A [...] 4897 337E"
 ```
 
-The network must also be *open for joining* (`NodeApi::open_network`).
+The network must also be *open for joining*. BDB network steering does this (180 s) when the coordinator starts
+(`Commissioner`); re-opening it later is not exposed yet.
 
 ### 2. Device Announce
 
@@ -307,7 +308,7 @@ See `docs/Zigbee_attribute_reporting.md`.
 
 | Protocol step | ezb-node |
 |---|---|
-| Open network | `NodeApi::open_network(secs)` |
+| Open network | done by network steering (180 s), within `Commissioner` |
 | Device Announce | `AppSignal::ZdoSignalDeviceAnnce { short_addr, device_addr, .. }` |
 | Authorization (TCLK exchange) | `AppSignal::ZdoSignalDeviceAuthorized { short_addr, status: AuthStatus::Success, .. }` |
 | Write `IAS_CIE_Address` | `NodeApiIasZone::write_ias_cie_address(dst_addr, dst_ep, src_ep)` |

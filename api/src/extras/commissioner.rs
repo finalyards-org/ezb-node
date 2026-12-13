@@ -2,21 +2,21 @@
 
 use embassy_time::Duration;
 
-use ezb_node_raw::{
-    ezb_bdb_open_network,
-};
-
 use crate::{
     AppSignal,
     AuthStatus,
     BdbMode,
     BdbStatus,
-    EzbError,
     IeeeAddr,
     Node,
     NodeApi,
     ZclEvent,
-    ZigbeeGuard,
+};
+
+#[cfg(false)]   // for the parked 'CommissionerInternal'
+use {
+    ezb_node_raw::ezb_bdb_open_network,
+    crate::{EzbError, ZigbeeGuard},
 };
 
 /// Application can 'implement Commissioner' instead of 'Node', and it will get
@@ -43,10 +43,15 @@ impl<T: Commissioner> Node for T {
     }
 }
 
+// Parked: network steering already opens the network (see 'BdbSignalSteering' below). Bring back (or make public)
+// when an application needs to re-open the network later.
+//
 // Implement whenever 'Commissioner' is implemented - hidden from out-of-crate (application).
+#[cfg(false)]
 impl<T: Commissioner> CommissionerInternal for T {}
 
 /// Implementation details
+#[cfg(false)]
 trait CommissionerInternal: Commissioner + NodeApi {
     /**
      * Open the network for joining.
@@ -160,13 +165,9 @@ pub(crate) async fn handle_app_signal<C: Commissioner>(this: &mut C, sig: AppSig
         BdbSignalSteering(BdbStatus::Success) => {
             log::info!("Network steering completed.");
 
-            const OPEN_FOR: JoinWindowSecs = JoinWindowSecs::BDB_DEFAULT;
-
-            // For the sensor to join, the coordinator must send "Permit Join" to the network.
-            //
-            let () = this.open_network(OPEN_FOR);
-
-            log::info!("Network is now open for pairing for {} seconds.", OPEN_FOR.0);
+            // Network steering itself opens the network (BDB: Mgmt_Permit_Joining_req, 180 s); no need to call
+            // 'open_network'. This shows as 'NwkSignalPermitJoinStatus' (logged as "Network ... is open for 180
+            // seconds"), arriving even before this signal. Verified from device logs (Dec 2026).
         }
         BdbSignalSteering(st) => {
             log::warn!("Failed the network steering: st = {}", st);

@@ -45,9 +45,8 @@ So the "button test" of the README is **not** part of these test cases, for now.
 Initialize Zigbee stack
 Device started up: factory-reset
 Formed network successfully: Extended PAN ID: ..., PAN ID: ..., Channel:..., Short Address: 0x0000
-Network steering completed.
-Network is now open for pairing for 180 seconds.
 Network <pan id> is open for 180 seconds
+Network steering completed.
 ```
 
 **CURRENT STATE:**
@@ -113,8 +112,8 @@ New device commissioned or rejoined: 0x.... (<switch IEEE address>)
 ```
 Initialize Zigbee stack
 Device started up: already commissioned
+Network <pan id> is open for 180 seconds
 Network steering completed.
-Network is now open for pairing for 180 seconds.
 ```
 
 The PAN ID is the same as in T1.1.
