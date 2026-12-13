@@ -1,4 +1,4 @@
-#![cfg(feature = "_remote_any")]
+#![cfg(feature = "_discovery")]
 
 /**
  * 'access' is about finding, and binding with, remote counterparts over Zigbee.

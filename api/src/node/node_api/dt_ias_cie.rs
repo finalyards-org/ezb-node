@@ -1,5 +1,5 @@
-// 'NodeApi' methods that are IAS CIE device type specific.
-#![cfg(feature = "dt_ias_cie")]
+// 'NodeApi' methods for the IAS Zone cluster, client side (an IAS CIE device type brings this along).
+#![cfg(feature = "remote_cl_ias_zone")]
 
 use ezb_node_raw::{
     ezb_nwk_get_extended_address,

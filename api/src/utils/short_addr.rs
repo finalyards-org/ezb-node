@@ -7,7 +7,7 @@ use core::fmt;
 pub struct ShortAddr(pub(crate) u16);
 
 impl ShortAddr {
-    #[cfg(feature = "_remote_any")]
+    #[cfg(feature = "_discovery")]
     pub(crate) const GROUPCAST: Self = ShortAddr(0xFFFD); // broadcast to all devices with 'RxOnWhenIdle' = true
 }
 

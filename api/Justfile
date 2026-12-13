@@ -9,34 +9,37 @@ nightly := ""
 
 alias ba:= build-all
 alias bc:= build-coordinator
-alias bc-ra:= build-coordinator-ra
 alias br:= build-router
-alias br-b:= build-router-bare
+alias bc-min:= build-coordinator-min
+alias br-min:= build-router-min
 
 build: build-coordinator
 
-# Note: To check that "code builds", please use this. Because of conditional compilation,
-#	all node types need to be addressed.
+# To check that "code builds", use this. Because of conditional compilation, both roles are built with
+# all features (every module gets compiled), and with minimal features (nothing depends on an unexpected one).
 build-all: \
 	build-coordinator \
 	build-router \
-	build-router-bare
+	build-coordinator-min \
+	build-router-min
 
+# All features on
 build-coordinator:
-	cargo {{nightly}} build --release -vv \
-		--features coordinator,_dt_all
-
-build-coordinator-ra:
 	cargo {{nightly}} build --release -vv \
 		--features coordinator,_dt_all,_remote_all
 
-# Handling remotes is specific to the router.
 build-router:
 	cargo {{nightly}} build --release -vv \
 		--features router,_dt_all,_remote_all
 
-# A router may be without any endpoints (pure network extender). Coordinators need a device type
-# ('config' enforces this).
-build-router-bare:
+# '*-min': build-only, with no endpoints.
+#	Note: 'config' is still asked for one endpoint for 'coordinator' (see 'build.rs') but that's just a trick to
+#			avoid supporting such build-only testing outside of this create.
+#
+build-coordinator-min:
 	cargo {{nightly}} build --release -vv \
-		--features router
+		--features coordinator,_dt_dummy
+
+build-router-min:
+	cargo {{nightly}} build --release -vv \
+		--features router,_dt_dummy

@@ -1,4 +1,4 @@
-#[cfg(feature = "_remote_any")]
+#[cfg(feature = "_discovery")]
 use ezb_node_raw::ezb_zdp_status_e;
 
 use strum;
@@ -60,7 +60,7 @@ impl ZdpError {
     // 'ezb_zdp_status_e', and the compiler *will* check  that our match is
     // exhaustive.
     //
-    #[cfg(feature = "_remote_any")] // only used by remote matching ('access/matching_context.rs')
+    #[cfg(feature = "_discovery")] // only used by remote matching ('access/matching_context.rs')
     pub(crate) fn new(v: ezb_zdp_status_e) -> Option<Self> {
         #[allow(non_camel_case_types)]
         type e = ezb_zdp_status_e; // trick; make 'match' treat them as enums
@@ -94,7 +94,7 @@ impl ZdpError {
     // Reality is, the 'esp_zigbee_lib' message structures give us 'u8's, not
     // enums.
     //
-    #[cfg(feature = "_remote_any")]
+    #[cfg(feature = "_discovery")]
     pub(crate) fn parse(v: u8) -> Option<Option<Self>> {
         ezb_zdp_status_e::from_repr(v as u32).map(Self::new)
     }

@@ -1,4 +1,4 @@
-#![cfg(feature = "_remote_any")]
+#![cfg(feature = "_discovery")]
 
 use super::Accessor;
 use crate::ZdpError;

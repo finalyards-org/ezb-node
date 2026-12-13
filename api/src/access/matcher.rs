@@ -1,4 +1,4 @@
-#![cfg(feature = "_remote_any")]
+#![cfg(feature = "_discovery")]
 
 use ezb_node_raw::ezb_zcl_cluster_id_e;
 use futures_util::Stream;

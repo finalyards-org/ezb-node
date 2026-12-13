@@ -19,13 +19,13 @@ use super::{
 
 use crate::BdbMode;
 
-#[cfg(feature = "dt_ias_cie")]
+#[cfg(feature = "remote_cl_ias_zone")]
 mod dt_ias_cie;
-#[cfg(feature = "dt_ias_cie")]
+#[cfg(feature = "remote_cl_ias_zone")]
 pub use dt_ias_cie::*;
 
 // Extensions: feature-specific traits, each in its own source file. Implemented for every 'NodeApi'.
-#[cfg(feature = "dt_ias_cie")]
+#[cfg(feature = "remote_cl_ias_zone")]
 impl<T: NodeApi + ?Sized> dt_ias_cie::NodeApiIasCie for T {}
 
 //... tbd. more such extensions

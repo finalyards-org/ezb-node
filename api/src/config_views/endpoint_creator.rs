@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
+#[cfg_attr(feature = "_dt_dummy", allow(unused_imports))]
 use ezb_node_config::{
-    //NodeType::*,
     Cluster,
     CommonFields,
     Config,
@@ -98,6 +98,8 @@ impl From<&'static Config> for EndpointCreator {
 }
 
 /// Create an end point, in the C library level.
+///
+#[cfg_attr(feature = "_dt_dummy", allow(unreachable_code, unused_variables))]
 fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t, EzbEspError> {
     use core::ffi::c_void;
 
@@ -109,21 +111,6 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
         discover_server_clusters,
     } = entry;
 
-    // Note: It is possible to build 'config' with no 'DeviceType' support (not intended for any
-    //      endpoints; router only). This would provide us with an "empty enum" (that cannot exist,
-    //      and cannot be matched against, even if the code were never to get run)...
-    //
-    //      There are ways around this (helpful feature as it otherwise is!):
-    //          - add a '_Dummy' clause to the enum in question.
-    //          - conditionally compile the whole function (based on all 'dt_...' features)
-    //          - using '.clone()' to avoid a reference in the match; this tricks the Rust compiler to
-    //            allow such match to exist.
-    //
-    //      The '.clone()' is arguably the easiest, cleanest. Note we only need it for router!
-    //
-    #[cfg(feature = "router")]
-    let device_type = device_type.clone();
-
     let ep_desc = match device_type {
         #[cfg(feature = "dt_color_dimmable_light")]
         DeviceType::ColorDimmableLight => create_color_dimmable_light(ep_id),
@@ -133,6 +120,9 @@ fn create_one_c(ep_id: u8, entry: &'static Endpoint) -> Result<ezb_af_ep_desc_t,
 
         #[cfg(feature = "dt_ias_cie")]
         DeviceType::IasCie => create_ias_cie(ep_id),
+
+        #[cfg(feature = "_dt_dummy")]
+        _ => unreachable!("'_dt_dummy' is for build tests only"),
     };
 
     // ezb_zcl_cluster_desc_t basic_desc = {0};

@@ -23,7 +23,10 @@ Previous focus (achieved):
   source (`apps/demo/**/.conf.rs` — generated, git-ignored, never edit by hand). Used as a
   build-dependency.
 - `api/` (`ezb-node`): Rust-native API. C types/functions must NOT leak into the public interface.
-  Features: role (`coordinator` / `router`), device types (`dt_*`), remote devices (`remote_*`).
+  Features (documentation + API visibility, not binary size; see `api/Cargo.toml`): role (`coordinator` / `router`),
+  our endpoint's device type (`dt_*`), remote cluster access (`remote_cl_*`, one source file each), remote device
+  types (`remote_dt_*` = bundles of `remote_cl_*`). `cd api && just build-all` builds both roles with all and with
+  minimal features.
 - `apps/`: demos (`demo/1/light`, `demo/1/switch`, `demo/2`) plus shared `src/`. The application owns
   `sdkconfig.defaults` and `partitions.csv`.
 
@@ -50,7 +53,7 @@ Dependency direction: apps → api → (raw, config). Do not use `raw` types in 
 
 Allowed without asking (build / check only):
 - `cd config && just build`, `cargo test` (host)
-- `cd api && just build`
+- `cd api && just build` / `just build-all`
 - `cd apps && just lb | sb | db` (light / switch / door build). A full build is slow (minutes):
   run it in the background and tell the user.
 - `cargo check` / `cargo clippy` in sub-projects (same features as in `apps/Justfile`).

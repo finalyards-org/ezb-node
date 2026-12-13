@@ -10,7 +10,7 @@ mod node;
 pub use node::*;
 
 mod access;
-#[cfg(feature = "_remote_any")]
+#[cfg(feature = "_discovery")]
 pub use access::{
     //Accessor,
     Matcher,

@@ -29,21 +29,45 @@ coordinator = ["ezb-node-config/coordinator"]
 router = ["ezb-node-config/router"]
 #end_device_UNTESTED = [] #["ezb-node-config/end_device"]
 
-# Device types
+# Features describe what the application uses (documentation + API visibility). Binary size reduction is a side benefit,
+# not the aim.
+#
+#   - 'coordinator' | 'router':  our network role
+#   - 'dt_{device type}':        device type(s) of OUR endpoint
+#   - 'remote_cl_{cluster}':     typed access to a cluster of a REMOTE device (client side API); one source file each
+#   - 'remote_dt_{device type}': typed access to a REMOTE device type = a bundle of 'remote_cl_*' (like 'dt_*' bundles
+#                                clusters). May bring '_discovery' (finding the remote).
+
+# Our device types
 _dt_all = ["dt_color_dimmable_light", "dt_color_dimmer_switch", "dt_ias_cie"]
 
 dt_color_dimmable_light = ["ezb-node-config/dt_color_dimmable_light"]
 dt_color_dimmer_switch = ["ezb-node-config/dt_color_dimmer_switch"]
-dt_ias_cie = ["ezb-node-config/dt_ias_cie"]
+dt_ias_cie = ["ezb-node-config/dt_ias_cie", "remote_cl_ias_zone"]
+    # IAS CIE is, by definition, the client of the IAS Zone cluster
 
-# Device types on the other side (find, bind, access).
-#
-_remote_any = ["dep:async-stream", "dep:futures-util"]
+_dt_dummy = ["ezb-node-config/dt_color_dimmable_light"]
+    # for minimum build tests
+    #
+    # Note: Telling 'ezb-node-config' to prepare one device type allows us to build this on both 'coordinator' and 'router'.
+    #       Kind of a hack; limits the exposure to just this crate.
+
+# Remote clusters (client side)
+remote_cl_color_control = []
+remote_cl_ias_zone = []
+remote_cl_level_control = []
+remote_cl_on_off = []
+remote_cl_power_config = []
+    # tbd. Battery attributes and reporting move here (from 'apps/demo/2'), with the "remote handle" design (V2).
+
+# Remote device types
+remote_dt_color_dimmable_light = ["_discovery", "remote_cl_on_off", "remote_cl_level_control", "remote_cl_color_control"]
+
 _remote_all = ["remote_dt_color_dimmable_light", "remote_cl_power_config"]
     # for Justfile
 
-remote_dt_color_dimmable_light = ["_remote_any"]
-remote_cl_power_config = ["_remote_any"]
+# Finding remote devices (ZDO match descriptor). Internal.
+_discovery = ["dep:async-stream", "dep:futures-util"]
 
 esp32c6 = [
     "ezb-node-raw/esp32c6",
