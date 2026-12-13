@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 # tbd. Try these; comment what they do..
-#env:
-#  CARGO_TERM_COLOR: always
-#  RUST_LOG: warn
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_TARGET_DIR: ${{ runner.temp }}/target
 
 jobs:
   build:
