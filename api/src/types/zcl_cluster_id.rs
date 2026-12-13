@@ -130,23 +130,38 @@ mod power_config {
 }
 
 mod ias_zone {
-    use super::{AttrId, ZclAttr /*, ZclValue*/};
+    use super::{AttrId, ZclAttr, ZclValue};
 
-    //r pub(crate) const ATTR_BATTERY_VOLTAGE: AttrId =     AttrId(0x0020); // uint8 [100 mV]
+    pub(crate) const ATTR_ZONE_STATUS: AttrId = AttrId(0x0002); // map16; same bits as in a Zone Status Change Notification
 
     pub(super) fn fmt_attr_value(attr_value: &ZclAttr, f: &mut core::fmt::Formatter<'_> ) -> core::fmt::Result {
         match (attr_value.id(), attr_value.value()) {
-            //r(ATTR_BATTERY_VOLTAGE, ZclValue::U8(v)) => {
-            //r    write!(f, "Battery voltage: {}.{} V", v / 10, v % 10)
-            //r}
+            (ATTR_ZONE_STATUS, ZclValue::Map16(v)) => {
+                // Bits (ZCL spec): 0 = alarm1 (e.g. open), 2 = tamper, 3 = battery low
+
+                let s = {
+                    let mut arr = vec!(
+                        if v & 1<<0 != 0 {"alarm1"} else {"no alarm"}
+                    );
+                    if v & 1<<2 != 0 { arr.push("tamper"); }
+                    if v & 1<<3 != 0 { arr.push("battery low"); }
+                    arr.join(",")
+                };
+
+                write!(f, "Zone status: {s} ({:#06x})", v)
+            }
             (id, value) => {
                 write!(f, "{:?}: {:?} [unrecognized]", id, value)
             }
         }
     }
 
-    pub(super) fn parse_attr_id(_attr_id: &AttrId) -> Option<&'static str> {
-        None
+    pub(super) fn parse_attr_id(attr_id: &AttrId) -> Option<&'static str> {
+        let s_ok = match *attr_id {
+            ATTR_ZONE_STATUS => "Zone status",
+            _ => return None,
+        };
+        Some(s_ok)
     }
 }
 

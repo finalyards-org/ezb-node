@@ -51,14 +51,12 @@ trait CommissionerInternal: Commissioner + NodeApi {
     /**
      * Open the network for joining.
      *
-     * @param dur_secs After this time, the permit expires. Range is
-     * 1..254 seconds.       Typical use in examples involving manual
-     * feeding of install codes is 180s.
+     * @param dur_secs After this time, the permit expires. Range is 1..254 seconds.
+     *      Typical use in examples involving manual feeding of install codes is 180s.
      *
-     * @note Since the call is synchronous (it only starts the join), error
-     * situations are not       well understood: the C side can err on
-     * "not memory" (panic might be justified) and       "on failed"
-     * (what is that, really??) - which is vague (again, panic).
+     * @note Since the call is synchronous (it only starts the join), error situations are not
+     *      well understood: the C side can err on "not memory" (panic might be justified) and
+     *      "on failed" (what is that, really??) - which is vague (again, panic).
      */
     fn open_network(&self, dur_secs: JoinWindowSecs) -> () {
         let _guard = ZigbeeGuard::acquire();
