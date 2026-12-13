@@ -8,9 +8,20 @@ name: build
 on:
   pull_request:
     branches: [main]
+    # Intentionally no 'paths-ignore' here: branch protection requires the 'build' check
+    # to run on every PR so merging doesn't get stuck waiting for a skipped status check.
   push:
     branches: [main]
-      # also warms up the caches; PRs can restore caches created on 'main'
+    paths-ignore:
+      - '**.md'
+      - '**/.images/**'
+      - 'LICENSE*'
+      - 'DEVS/**'
+      - 'docs/**'
+      - '**/.gitignore'
+      - '.claude/**'
+      - '.tldr/**'
+      - '_mc/**'
   workflow_dispatch:
 
 concurrency:
@@ -56,19 +67,25 @@ jobs:
 
       # ESP-IDF and its tools ('ESP_IDF_TOOLS_INSTALL_DIR = "global"'). The ESP-IDF version and components are
       # in '.cargo/config.espidf.toml'.
+      #
+      # Cache size: 2.5GB (per item)
+      #
       - name: Cache ESP-IDF
         uses: actions/cache@v4
         with:
           path: ~/.espressif
           key: espressif-${{ runner.os }}-${{ hashFiles('.cargo/config.espidf.toml') }}
 
-      - name: Cache cargo registry
+      # Cache size: ___GB (per item)
+      #
+      - name: Cache cargo registry and target
         uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', '.cargo/config.espidf.toml', 'Cargo.lock') }}
           restore-keys: |
             cargo-${{ runner.os }}-
 
