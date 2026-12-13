@@ -3,7 +3,7 @@ use core::ops::ControlFlow;
 use ezb_node::{
     IasZoneEnrollResponse,
     NodeApi,
-    NodeApiIasCie,
+    NodeApiIasZone,
     ZclEvent,
 };
 

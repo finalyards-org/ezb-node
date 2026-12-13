@@ -1,15 +1,12 @@
 use ezb_node::{
-    //ClusterId,
     Commissioner,
     CommissioningEvent,
     IeeeAddr,
     Node,
     NodeApi,
-    NodeApiIasCie,
+    NodeApiIasZone,
     ZclAttrReadResp,
     ZclEvent,
-    //ZclAttr,
-    //ZclValue,
     config::DeviceType,
 };
 

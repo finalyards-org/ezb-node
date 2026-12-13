@@ -79,7 +79,7 @@ ASK FIRST (or leave for the user to run):
 - Zigbee callbacks (`api/src/node/zigbee_task.rs`) must not block; they convert the event and send it
   to `CHANNEL`.
 - One Zigbee cluster (or protocol feature) per source file, e.g. `apps/demo/2/my_coordinator/ias_zone_client.rs`
-  and `power_config_client.rs`, `api/src/node/node_api/dt_ias_cie.rs`. Keeps the whole manageable for humans;
+  and `power_config_client.rs`, `api/src/node/node_api/remote_cl_ias_zone.rs`. Keeps the whole manageable for humans;
   don't merge such files, and add a new file for a new cluster.
 - Comment conventions: `tbd.` = open item, `#feedback` = feedback for Espressif, `//r` = removed/old,
   `#[cfg(false)]` = parked code.

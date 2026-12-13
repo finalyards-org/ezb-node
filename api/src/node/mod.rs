@@ -6,7 +6,7 @@
  *   - Application RTOS task does not know about the underlying Zigbee task. The application is based
  *       on Embassy's 'async' for its own concurrency.
  *   - Extended design: Instead of pouring everything under 'Node' (flat), we have *multiple source files*
- *       (e.g. 'dt_ias_cie.rs') that are feature-based. For each source file, you should be able to tell
+ *       (e.g. 'remote_cl_ias_zone.rs') that are feature-based. For each source file, you should be able to tell
  *       its focus, and stick to the focus. :)
  */
 mod zigbee_task;

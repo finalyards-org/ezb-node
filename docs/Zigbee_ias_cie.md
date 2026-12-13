@@ -44,14 +44,14 @@ sequenceDiagram
     Note left of C: AppSignal::ZdoSignalDeviceAnnce
 
     C->>S: 3. Write Attributes: IAS_CIE_Address = our IEEE
-    Note left of C: NodeApiIasCie::write_ias_cie_address
+    Note left of C: NodeApiIasZone::write_ias_cie_address
     S-_->>C: Write Attributes Response
     Note left of C: ZclEvent::WriteAttrResp
 
     S->>C: 4. Zone Enroll Request (zone type, manuf.)
     Note left of C: ZclEvent::IasZoneEnrollReq
     C->>S: 5. Zone Enroll Response (code, zone ID)
-    Note left of C: NodeApiIasCie::ias_zone_enroll_response
+    Note left of C: NodeApiIasZone::ias_zone_enroll_response
 
     Note over C,S: ... sensor is now "enrolled" ...
 
@@ -79,14 +79,14 @@ sequenceDiagram
     Note right of C: AppSignal::ZdoSignalDeviceAuthorized (status 0)
 
     C->>S: 3. Write Attributes: IAS_CIE_Address = {our IEEE}
-    Note right of C: NodeApiIasCie::write_ias_cie_address
+    Note right of C: NodeApiIasZone::write_ias_cie_address
     S-->>C: Write Attributes Response
     Note right of C: ZclEvent::WriteAttrResp
 
     S->>C: 4. Zone Enroll Request (zone type, manuf.)
     Note right of C: ZclEvent::IasZoneEnrollReq
     C->>S: 5. Zone Enroll Response (code, zone ID)
-    Note right of C: NodeApiIasCie::ias_zone_enroll_response
+    Note right of C: NodeApiIasZone::ias_zone_enroll_response
 
     Note over S,C: ... sensor is now "enrolled" ...
 
@@ -310,13 +310,13 @@ See `docs/Zigbee_attribute_reporting.md`.
 | Open network | `NodeApi::open_network(secs)` |
 | Device Announce | `AppSignal::ZdoSignalDeviceAnnce { short_addr, device_addr, .. }` |
 | Authorization (TCLK exchange) | `AppSignal::ZdoSignalDeviceAuthorized { short_addr, status: AuthStatus::Success, .. }` |
-| Write `IAS_CIE_Address` | `NodeApiIasCie::write_ias_cie_address(dst_addr, dst_ep, src_ep)` |
+| Write `IAS_CIE_Address` | `NodeApiIasZone::write_ias_cie_address(dst_addr, dst_ep, src_ep)` |
 | Write response | `ZclEvent::WriteAttrResp { .. }` |
 | Zone Enroll Request | `ZclEvent::IasZoneEnrollReq { header, zone_type, manuf_code, .. }` |
-| Zone Enroll Response | `NodeApiIasCie::ias_zone_enroll_response(&header, zone_id, IasZoneEnrollResponse::Success)` |
+| Zone Enroll Response | `NodeApiIasZone::ias_zone_enroll_response(&header, zone_id, IasZoneEnrollResponse::Success)` |
 | Zone Status Change Notification | `ZclEvent::IasZoneStatusChangeNotif { zone_status, zone_id, delay, .. }` |
 
-`NodeApiIasCie` and `IasZoneEnrollResponse` are available with the `dt_ias_cie` feature. See
+`NodeApiIasZone` and `IasZoneEnrollResponse` are available with the `remote_cl_ias_zone` feature (brought in by `dt_ias_cie`). See
 `../apps/demo/2/coordinator.rs` for a complete example.
 
 

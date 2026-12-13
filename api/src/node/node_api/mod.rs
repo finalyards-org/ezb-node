@@ -20,13 +20,13 @@ use super::{
 use crate::BdbMode;
 
 #[cfg(feature = "remote_cl_ias_zone")]
-mod dt_ias_cie;
+mod remote_cl_ias_zone;
 #[cfg(feature = "remote_cl_ias_zone")]
-pub use dt_ias_cie::*;
+pub use remote_cl_ias_zone::*;
 
 // Extensions: feature-specific traits, each in its own source file. Implemented for every 'NodeApi'.
 #[cfg(feature = "remote_cl_ias_zone")]
-impl<T: NodeApi + ?Sized> dt_ias_cie::NodeApiIasCie for T {}
+impl<T: NodeApi + ?Sized> remote_cl_ias_zone::NodeApiIasZone for T {}
 
 //... tbd. more such extensions
 
@@ -38,10 +38,10 @@ impl<T: Node> NodeApi for T {}
 ///
 /// @note Only methods that *APPLY TO ALL NODES* (not those behind feature
 ///     flags) should be placed directly within 'NodeApi'. The rest live in
-///     separate source files as their own extension traits (e.g. 'NodeApiIasCie'
-///     in 'dt_ias_cie.rs'). They are implemented automatically for every
+///     separate source files as their own extension traits (e.g. 'NodeApiIasZone'
+///     in 'remote_cl_ias_zone.rs'). They are implemented automatically for every
 ///     'NodeApi', but the application needs to bring the trait into scope:
-///     'use ezb_node::NodeApiIasCie;'.
+///     'use ezb_node::NodeApiIasZone;'.
 ///
 /// @note We could provide a '.guarded(|x| { x.aaa(); x.bbb() } )' interface
 ///     that has the benefit of allowing multiple calls per one lock. Currently,

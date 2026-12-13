@@ -12,10 +12,6 @@ use crate::{
     error::EzbError,
 };
 
-//r /// Provide applications' event handlers access to (parts of) the C level API.
-//r ///
-//r impl<T: Node> NodeApiIasCie for T {}
-
 /// Access to methods of the 'esp_zigbee_lib' from a context (application RTOS thread) that
 /// requires locking.
 ///
@@ -24,7 +20,7 @@ use crate::{
 ///     of allowing multiple calls per one lock. Currently, we don't. Everything is guarded,
 ///     but the application developer _does not need_ to know about it.
 ///
-pub trait NodeApiIasCie {
+pub trait NodeApiIasZone {
     /**
      * Write our own IEEE address to a zone device's IAS Zone 'IAS_CIE_ADDRESS' attribute (0x0010).
      *
@@ -119,7 +115,7 @@ pub trait NodeApiIasCie {
     }
 }
 
-/// Response code for an IAS Zone enrollment (see 'NodeApiIasCie::ias_zone_enroll_response').
+/// Response code for an IAS Zone enrollment (see 'NodeApiIasZone::ias_zone_enroll_response').
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IasZoneEnrollResponse {
