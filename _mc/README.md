@@ -28,8 +28,6 @@ $ find ~/target -name sdkconfig
 /home/ubuntu/target/riscv32imac-esp-espidf/release/build/esp-idf-sys-d65dd9544361a2df/out/sdkconfig
 ```
 
->Note: Your `target` might be in the local folder, without a tilde.
-
 It declares the *exact set of configuration* used in the build. It is not always what you expect, and therefore it is *important* that you know how to deal with it, either from the command line, or with the `menuconfig` tool.
 
 ```
@@ -50,7 +48,7 @@ These are the entries concerning virtual file system (`VFS`).
 
 Note all the `y`'s (on). Disabled entries are mentioned only in passing, as a comment (`is not set`). There are no absolute `=n` denials (there can be those in the input, more about that later).
 
->Exercise: Try the same for `LWIP_` (should find some; Lightweight TCP/IP), `WIFI` and so forth.
+>Exercise: Try the same for `LWIP_` (should find some; Lightweight TCP/IP).
 
 
 **`sdkconfig.defaults`**
@@ -74,7 +72,7 @@ What happens on conflict?  The build does not stop. There's not even a warning. 
 
 ## Enter `menuconfig`
 
-`menuconfig` is an ESP-IDF tool that allows you to *hierarchically view* a set of configurations.
+`menuconfig` is an ESP-IDF tool that allows you to *hierarchically view* a configuration tree.
 
 Using it:
 
@@ -101,12 +99,15 @@ Do this:
 	- within this shell, set up `idf.py`:
 
 		```
-		$ export ESP_IDF_VERSION=6.1
+		$ export ESP_IDF_VERSION=6.1.1
+		# 6.1.1
+		$ export ESP_IDF_VERSION_SHORT=$(echo "$ESP_IDF_VERSION" | cut -d. -f1,2)
+		# 6.1
 		```
 		
 		```
 		$ export IDF_PATH="$HOME/.espressif/esp-idf/v$ESP_IDF_VERSION"
-		$ export IDF_PYTHON_ENV_PATH="$HOME/.espressif/python_env/idf${ESP_IDF_VERSION}_py3.14_env"
+		$ export IDF_PYTHON_ENV_PATH="$HOME/.espressif/python_env/idf${ESP_IDF_VERSION_SHORT}_py3.14_env"
 		```
 		
 		>Obviously, you'll use versions that actually exist on your VM.
@@ -118,18 +119,19 @@ Do this:
 		The prompt now shows as:
 		
 		```
-		(idf6.1_py3.14_env) lima@lima-edge-vm:~[...]$
+		(idf6.1_py3.14_env) lima@lima-edge-vm:~/[...]/_mc$
 		```
 
 		```
 		$ export PATH="$IDF_PATH/tools:$PATH:$HOME/.espressif/tools/riscv32-esp-elf/esp-15.2.0_20251204/riscv32-esp-elf/bin"
 		```
 
-		<!--R was not needed
-		```
-		$ export IDF_TOOLS_PATH="$HOME/.espressif"
-		```
-		-->
+		>|path|ESP-IDF versions|
+		>|---|---|
+		>|`.../esp-15.2.0_20251204/...`|6.1 .. 6.1.1|
+		>|`.../esp-14.2.0_20260121/...`|5.5.6|
+		>
+		>You may need to adjust the path.
 
 Now you should be able to:
 
@@ -138,7 +140,7 @@ $ idf.py --help
 [...]
 ```
 
-Once no longer needed, `exit` the shell, so the setup does not conflict with Rust builds.
+>Once no longer needed, `exit` the shell, so the setup does not conflict with Rust builds.
 
 
 ### Prep
@@ -148,7 +150,7 @@ Within the `_mc` folder:
 ```
 $ idf.py set-target esp32c6
 [...]
--- Build files have been written to: /home/lima/Den.edge/_mc/build
+-- Build files have been written to: /home/lima/.cache/mc/build
 ```
 
 >This is **important**. You need to set the target MCU within the project folder.
@@ -162,7 +164,7 @@ Copy the `sdkconfig` file (from `target` output, see below) **to the `_mc` folde
 
 ```
 $ find ~/target/ -name sdkconfig
-/home/lima/target/riscv32imac-esp-espidf/release/build/esp-idf-sys-01651effa4087743/out/sdkconfig
+/home/lima/target/riscv32imac-esp-espidf/release/build/esp-idf-sys/0165...7743/out/sdkconfig
 ```
 
 ```
@@ -219,20 +221,6 @@ $ install -d ~/.cache/mc/managed_components
 $ ln -s ~/.cache/mc/managed_components .
 ```
 
->The `w5500` is rather light (108k) but some components (`esp-zigbee-lib`) may be way larger.
+>The `w5500` + `wiznet_common` are rather light (88k, 170k) but some components may be way larger.
 
 Together, these two links changed the author's `idf.py set-target esp32c6` (6.3s) and `menuconfig` launch from time-taking to light weight.
-
-
-<!-- #hidden
-### `idf.py reconfigure`
-
-If you "mess up", or e.g. edit the project files (within `_mc`), you can refresh the configuration seen by:
-
-```
-$ idf.py reconfigure
-```
-
-This was necessary in development.
--->
-

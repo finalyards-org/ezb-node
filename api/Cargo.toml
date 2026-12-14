@@ -4,6 +4,14 @@ version = "0.0.3"
 edition = "2024"
 rust-version = "1.99"
 
+# ESP-IDF (C side) components the libraries use. Practically, it is 'raw' using the component, but the definition needs
+# to be here, for it to be found when external crates use us.
+#
+# https://components.espressif.com/components/espressif/esp-zigbee-lib/
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/esp-zigbee-lib", version = "2.1.1" }
+    # 👉 Please reflect any changes also in '/_mc/main/idf_component.yml'
+
 [dependencies]
 ezb-node-raw = { workspace = true }
 ezb-node-config = { workspace = true, default-features = false, features = [] }   # "coordinator"|"router"|"end_device"

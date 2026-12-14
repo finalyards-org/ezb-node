@@ -76,7 +76,7 @@ jobs:
           path: ~/.espressif
           key: espressif-${{ runner.os }}-${{ hashFiles('.cargo/config.espidf.toml') }}
 
-      # Cache size: ___GB (per item)
+      # Cache size: 820MB (per item)
       #
       - name: Cache cargo registry and target
         uses: actions/cache@v4

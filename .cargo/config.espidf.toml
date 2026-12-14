@@ -85,23 +85,14 @@ ESP_IDF_PROJECT_DIR = { value = ".", relative = true }
 #
 ESP_IDF_SDKCONFIG_DEFAULTS = { value = "../apps/sdkconfig.defaults", relative = true }
 
-# The name of the crate that has '[[package.metadata.esp-idf-sys.extra_components]]' section, listing:
-#   - esp_zigbee_lib
+# The name of the crate that has '[[package.metadata.esp-idf-sys.extra_components]]' section.
+# This needs to be the *interface crate* that external applications have a straight dependency on, i.e. 'api' (ezb-node).
 #
-# NOTE! If this is out of sync, the 'raw' build will break but not in any decent, helpful manner!  You will see this
-#       warning somewhere in the output:
-#           <<
-#               [esp-idf-sys 0.37.2] cargo:warning=the crate given by `ESP_IDF_SYS_ROOT_CRATE` does not exist in this workspace
-#           <<
+# Background:
+#   'esp-idf-sys' sees 'extra_components' (C side) in direct dependencies, only. Making this point to, say, 'raw' would
+#   mean the using crate does not bring in the component.
 #
-#       The best way is to check the output JSON starting "Build configuration: BuildConfig {" every now and then.
-#
-# Note 2: The _real_ error you'll get if this is wrong is:
-#       <<
-#           $ make manual
-#           Makefile:68: *** No 'managed_components' pulled by Rust build.  Stop.
-#       <<
-ESP_IDF_SYS_ROOT_CRATE = "ezb-node-raw"
+ESP_IDF_SYS_ROOT_CRATE = "ezb-node"
 
 #---
 # Have this if you use a global 'target' folder (e.g. within a VM).
@@ -120,8 +111,7 @@ CARGO_WORKSPACE_DIR = { value = "", relative = true }
 #   <<
 BINDGEN_EXTRA_CLANG_ARGS="-Wno-expansion-to-defined"
 
-# Build with system-installed 'ninja' (instead of Makefile). 'esp-idf-sys' prefers Ninja but on 'aarch64' it is not enabled,
-# by default.
+# Build with system-installed 'ninja'. 'esp-idf-sys' prefers Ninja but on 'aarch64' it is not enabled.
 #
 # Speed test:
 #       Ninja:    48s
