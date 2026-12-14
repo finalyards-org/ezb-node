@@ -18,11 +18,11 @@ Previous focus (achieved):
   bindgen types in `bindings.rs` (constructors, `Default` impls, conversions); filtering — `raw/src/lib.rs`
   re-exports just what `api` needs. **Rule: nothing from `raw` may leak to `apps`**; `api` wraps everything
   the application sees. No Rust features (see DESIGN.md).
-  This is the `ESP_IDF_SYS_ROOT_CRATE`, so `[package.metadata.esp-idf-sys]` lives here.
 - `config/` (`ezb-node-config`): host-side library, NOT an ESP-IDF project. Turns `app.toml` into Rust
   source (`apps/demo/**/.conf.rs` — generated, git-ignored, never edit by hand). Used as a
   build-dependency.
 - `api/` (`ezb-node`): Rust-native API. C types/functions must NOT leak into the public interface.
+  This is the `ESP_IDF_SYS_ROOT_CRATE`, so `[package.metadata.esp-idf-sys]` (the `esp-zigbee-lib` component) lives here.
   Features (documentation + API visibility, not binary size; see `api/Cargo.toml`): role (`coordinator` / `router`),
   our endpoint's device type (`dt_*`), remote cluster access (`remote_cl_*`, one source file each), remote device
   types (`remote_dt_*` = bundles of `remote_cl_*`). `cd api && just build-all` builds both roles with all and with
@@ -52,12 +52,11 @@ Dependency direction: apps → api → (raw, config). Do not use `raw` types in 
 ## Commands
 
 Allowed without asking (build / check only):
-- `cd config && just build`, `cargo test` (host)
+- `cd config && just build-all` / `just test` (host)
 - `cd api && just build` / `just build-all`
 - `cd apps && just lb | sb | db` (light / switch / door build). A full build is slow (minutes):
   run it in the background and tell the user.
 - `cargo check` / `cargo clippy` in sub-projects (same features as in `apps/Justfile`).
-- `tools/check-docs.sh` (read-only; only runs `just --dry-run`).
 
 ASK FIRST (or leave for the user to run):
 - `cargo clean`, `rm -rf ~/target …`, `rm -rf ~/.espressif` — rebuilding ESP-IDF takes long and
@@ -86,7 +85,7 @@ ASK FIRST (or leave for the user to run):
 
 ## Documentation
 
-README.md (overview), DESIGN.md, DETAILS.md, TRACK.md (upstream tracking), TODO_AI.md (open design questions, in Finnish), `apps/README.md`, `apps/demo/2/README.md`, `DEVS/`.
+README.md (overview), DESIGN.md, DETAILS.md, TRACK.md (upstream tracking), `apps/README.md`, `apps/demo/2/README.md`, `DEVS/`.
 
 - `DEVS/` has more informal (casual) notes to other developers. It shall not be referenced from the rest of the repo.
 
